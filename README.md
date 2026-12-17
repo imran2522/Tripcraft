@@ -116,7 +116,14 @@ Generate `AUTH_SECRET` with:
 openssl rand -base64 32
 ```
 
-Register `http://localhost:3000/api/auth/callback/google` as a Google OAuth redirect URI. Add the corresponding production callback URL when deploying. The OAuth credentials are separate from `GOOGLE_GENERATIVE_AI_API_KEY`.
+In Google Cloud Console, open **APIs & Services → Credentials**, edit the OAuth 2.0 Client ID used by TripCraft, and add these under **Authorized redirect URIs**:
+
+```text
+http://localhost:3000/api/auth/callback/google
+https://tripcarft.vercel.app/api/auth/callback/google
+```
+
+If you use a different production domain, add its matching `https://<your-domain>/api/auth/callback/google` URI too. The OAuth credentials are separate from `GOOGLE_GENERATIVE_AI_API_KEY`.
 
 Gemini is the default for chat and embeddings. Groq can replace Gemini for text generation only:
 
@@ -228,11 +235,7 @@ Open `http://localhost:3000`.
 
 ## Deployment
 
-Deploy with the standard Next.js setup on Vercel. Add the environment variables from this README to Vercel and register the production callback:
-
-```text
-https://<your-domain>/api/auth/callback/google
-```
+Deploy with the standard Next.js setup on Vercel. Add the environment variables from this README to Vercel and ensure the production callback for your deployment domain is listed under **Authorized redirect URIs** in the Google OAuth client.
 
 For MongoDB Atlas, allow local and deployment network access and use a dedicated database user.
 
