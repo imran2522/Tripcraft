@@ -146,15 +146,6 @@ export default async function SharedTripPage({
 
   return (
     <main className={styles.page}>
-      <header className={styles.topbar}>
-        <Link className={styles.brand} href="/">
-          tripcraft
-        </Link>
-        <Link className={styles.topbarLink} href="/">
-          Plan your own trip <span aria-hidden="true">↗</span>
-        </Link>
-      </header>
-
       <section className={styles.intro}>
         <span className={styles.kicker}>A TRIPCRAFT ITINERARY</span>
         <h1>{trip.title}</h1>

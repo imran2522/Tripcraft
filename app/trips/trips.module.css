@@ -1,7 +1,7 @@
 .page {
   width: min(1120px, calc(100% - 64px));
   margin-inline: auto;
-  padding: 56px 0 96px;
+  padding: 24px 0 96px;
   color: #193c39;
 }
 

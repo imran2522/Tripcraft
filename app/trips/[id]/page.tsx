@@ -1,6 +1,6 @@
 import { ObjectId } from "mongodb";
 import { notFound, redirect } from "next/navigation";
-import Link from "next/link";
+import { connection } from "next/server";
 import { auth } from "@/auth";
 import TripChatPanel, { type TripChatDay } from "@/components/TripChatPanel";
 import { getDestinations, getItineraryDays, getTrips } from "@/lib/mongodb";
@@ -13,6 +13,7 @@ export default async function TripDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await connection();
   const sessionUser = (await auth())?.user;
   if (!sessionUser?.id) redirect("/api/auth/signin");
 
@@ -53,10 +54,6 @@ export default async function TripDetailPage({
 
   return (
     <main className={styles.page}>
-      <div className={styles.topbar}>
-        <Link className={styles.brand} href="/">tripcraft</Link>
-        <Link className={styles.backLink} href="/trips">← My trips</Link>
-      </div>
       <div className={styles.detailGrid}>
         <div className={styles.detailHeading}>
           <span className={styles.tripMeta}>TRIP {tripId.toHexString().slice(-6).toUpperCase()}</span>

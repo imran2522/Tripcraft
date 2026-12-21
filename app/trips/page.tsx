@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { connection } from "next/server";
 import { auth } from "@/auth";
 import { getTrips } from "@/lib/mongodb";
 import styles from "./trips.module.css";
@@ -7,6 +8,7 @@ import styles from "./trips.module.css";
 export const instant = false;
 
 export default async function TripsPage() {
+  await connection();
   const sessionUser = (await auth())?.user;
   if (!sessionUser?.id) redirect("/api/auth/signin");
 
@@ -19,10 +21,6 @@ export default async function TripsPage() {
 
   return (
     <main className={styles.page}>
-      <div className={styles.topbar}>
-        <Link className={styles.brand} href="/">tripcraft</Link>
-        <Link className={styles.newTrip} href="/#plan">Plan a new trip</Link>
-      </div>
       <div className={styles.heading}>
         <span>YOUR TRIP COLLECTION</span>
         <h1>My trips</h1>
