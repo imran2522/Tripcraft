@@ -1,5 +1,4 @@
 import TripPlannerForm from "@/components/TripPlannerForm";
-import Link from "next/link";
 import styles from "./page.module.css";
 
 export default function Home() {
@@ -49,11 +48,6 @@ export default function Home() {
         <TripPlannerForm />
       </section>
 
-      <footer className={styles.footer}>
-        <Link className={styles.brand} href="/" aria-label="TripCraft home">tripcraft</Link>
-        <span>Made for the way you want to wander.</span>
-        <Link href="/trips">Your trips <span aria-hidden="true">↗</span></Link>
-      </footer>
     </main>
   );
 }

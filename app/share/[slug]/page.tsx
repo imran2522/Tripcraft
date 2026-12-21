@@ -1,6 +1,5 @@
 import { cache } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ObjectId } from "mongodb";
@@ -204,10 +203,6 @@ export default async function SharedTripPage({
         )}
       </section>
 
-      <footer className={styles.footer}>
-        <span>Made for the way you want to wander.</span>
-        <Link href="/">Create a trip with TripCraft <span aria-hidden="true">↗</span></Link>
-      </footer>
     </main>
   );
 }

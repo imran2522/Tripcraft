@@ -1,0 +1,57 @@
+.footer {
+  width: min(1120px, calc(100% - 64px));
+  min-height: 82px;
+  margin-top: auto;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #eeeee6;
+  color: #193c39;
+  background: #fffefa;
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+.brand {
+  color: #193c39;
+  text-decoration: none;
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+
+.footer > span {
+  color: #89948c;
+  font-size: 10px;
+}
+
+.tripsLink {
+  color: #566760;
+  text-decoration: none;
+  font-size: 10px;
+  transition: color 160ms ease;
+}
+
+.tripsLink:hover {
+  color: #246a5d;
+}
+
+.tripsLink span {
+  margin-left: 5px;
+  color: #246a5d;
+}
+
+@media (max-width: 760px) {
+  .footer {
+    width: calc(100% - 32px);
+    min-height: 95px;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding-block: 15px;
+  }
+
+  .footer > span {
+    order: 1;
+    width: 100%;
+  }
+}
