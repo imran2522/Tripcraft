@@ -85,8 +85,8 @@ Planned:
 ### Install
 
 ```bash
-git clone https://github.com/imran2522/Tripcarft.git
-cd Tripcarft
+git clone https://github.com/imran2522/tripcraft.git
+cd tripcraft
 npm install
 cp .env.example .env.local
 ```
@@ -120,7 +120,7 @@ In Google Cloud Console, open **APIs & Services → Credentials**, edit the OAut
 
 ```text
 http://localhost:3000/api/auth/callback/google
-https://tripcarft.vercel.app/api/auth/callback/google
+https://tripcraft.vercel.app/api/auth/callback/google
 ```
 
 If you use a different production domain, add its matching `https://<your-domain>/api/auth/callback/google` URI too. The OAuth credentials are separate from `GOOGLE_GENERATIVE_AI_API_KEY`.
