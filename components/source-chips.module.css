@@ -1,6 +1,6 @@
 .note {
   margin: 0 0 12px;
-  color: #87918a;
+  color: #596a61;
   font-size: 11px;
   line-height: 1.5;
 }
@@ -23,7 +23,7 @@
 }
 
 .category > span:first-child {
-  color: #c17a51;
+  color: #8f512f;
 }
 
 .sources {
@@ -56,7 +56,7 @@
 .source summary::before {
   content: "＋";
   margin-right: 4px;
-  color: #c17a51;
+  color: #8f512f;
 }
 
 .source[open] summary::before {
@@ -72,7 +72,7 @@
   max-width: 520px;
   margin: 6px 0 0;
   border-left: 2px solid #d5dfd4;
-  color: #74817b;
+  color: #596a61;
   padding: 5px 0 5px 10px;
   font-size: 10px;
   line-height: 1.65;

@@ -9,7 +9,7 @@
   overflow: hidden;
   color: var(--ink);
   background: #fffefa;
-  font-family: var(--font-geist-sans), sans-serif;
+  font-family: var(--font-sans);
 }
 
 .header,
@@ -126,7 +126,7 @@
 .hero h1 {
   margin: 0;
   color: var(--ink);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-serif);
   font-size: clamp(48px, 5.4vw, 72px);
   font-weight: 500;
   letter-spacing: -3.1px;
@@ -279,7 +279,7 @@
 .postcardBody h2 {
   margin: 11px 0 5px;
   color: #233d37;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-serif);
   font-size: 27px;
   font-weight: 500;
   letter-spacing: -0.5px;
@@ -308,7 +308,7 @@
 .dayNumber {
   flex: 0 0 24px;
   color: #c17a51;
-  font-family: Georgia, serif;
+  font-family: var(--font-serif);
   font-size: 13px;
 }
 
@@ -402,7 +402,7 @@
   border-radius: 50%;
   color: var(--teal);
   background: #e8f0e7;
-  font-family: Georgia, serif;
+  font-family: var(--font-serif);
   font-size: 13px;
 }
 
@@ -443,7 +443,7 @@
 .underHoodIntro h2 {
   margin: 11px 0 12px;
   color: #203d37;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-serif);
   font-size: 34px;
   font-weight: 500;
   letter-spacing: -0.8px;
@@ -497,7 +497,7 @@
 .sectionIntro h2 {
   margin: 11px 0 7px;
   color: #203d37;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-serif);
   font-size: 38px;
   font-weight: 500;
   letter-spacing: -1px;
@@ -542,7 +542,7 @@
 .itineraryHeading h3 {
   margin: 7px 0 0;
   color: #253f38;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-serif);
   font-size: 24px;
   font-weight: 500;
   letter-spacing: -0.35px;
@@ -590,6 +590,13 @@
 .field textarea:focus {
   border-color: #8aaea1;
   box-shadow: 0 0 0 3px #246a5d12;
+}
+
+.cityInputWrap:focus-within,
+.dateInput:focus-within,
+.field textarea:focus-visible {
+  outline: 2px solid #246a5d;
+  outline-offset: 2px;
 }
 
 .inputIcon {
@@ -962,7 +969,7 @@
 .itineraryDayContent h4 {
   margin: 4px 0 8px;
   color: #30483e;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-serif);
   font-size: 16px;
   font-weight: 500;
 }

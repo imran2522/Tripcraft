@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { connection } from "next/server";
 import { auth } from "@/auth";
+import { formatDate, getTripDayCount } from "@/lib/format";
 import { getTrips } from "@/lib/mongodb";
 import styles from "./trips.module.css";
 
@@ -35,7 +36,8 @@ export default async function TripsPage() {
           {userTrips.map((trip) => (
             <Link className={styles.tripCard} href={`/trips/${trip._id.toHexString()}`} key={trip._id.toHexString()}>
               <span className={styles.tripMeta}>
-                {trip.brief.startDate.toLocaleDateString()} · {trip.status}
+                {formatDate(trip.brief.startDate)} ·{" "}
+                {getTripDayCount(trip.brief.startDate, trip.brief.endDate)} days
               </span>
               <h2>{trip.title}</h2>
               <p>{trip.brief.cities.join(", ")}</p>

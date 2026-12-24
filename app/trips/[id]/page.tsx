@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { auth } from "@/auth";
 import TripChatPanel, { type TripChatDay } from "@/components/TripChatPanel";
 import { getGuideSources, resolveGuideSourceDetails } from "@/lib/db/guideSources";
+import { formatDate, getTripDayCount } from "@/lib/format";
 import { getDestinations, getItineraryDays, getTrips } from "@/lib/mongodb";
 import styles from "../trips.module.css";
 
@@ -65,11 +66,13 @@ export default async function TripDetailPage({
     <main className={styles.page}>
       <div className={styles.detailGrid}>
         <div className={styles.detailHeading}>
-          <span className={styles.tripMeta}>TRIP {tripId.toHexString().slice(-6).toUpperCase()}</span>
+          <span className={styles.tripMeta}>
+            {getTripDayCount(trip.brief.startDate, trip.brief.endDate)} days ·{" "}
+            {trip.brief.cities.join(", ")}
+          </span>
           <h1>{trip.title}</h1>
           <p>
-            {trip.brief.startDate.toLocaleDateString()} – {trip.brief.endDate.toLocaleDateString()}
-            {" · "}{trip.brief.cities.join(", ")}
+            {formatDate(trip.brief.startDate)} – {formatDate(trip.brief.endDate)}
           </p>
         </div>
         <TripChatPanel

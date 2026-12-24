@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { formatDate } from "@/lib/format";
 import { resolveGuideSourceDetails } from "@/lib/db/guideSources";
 import { getSharedItinerary } from "@/lib/db/sharedTrip";
 import SourceChips, {
@@ -14,15 +15,6 @@ export const instant = false;
 type SharedPageProps = {
   params: Promise<{ slug: string }>;
 };
-
-function formatDate(date: Date): string {
-  return date.toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-}
 
 function getDescription(cities: string[], dayCount: number): string {
   const destinations = cities.join(", ");

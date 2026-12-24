@@ -33,6 +33,21 @@ type DayUpdate = {
   updatedAt: string;
 };
 
+type UpdatedItem = {
+  dayNumber: number;
+  name: string;
+};
+
+const editSuggestions = [
+  "Make this day slower",
+  "Add more food",
+  "Swap one activity for something outdoors",
+];
+
+function normalizeItemName(name: string): string {
+  return name.trim().toLowerCase();
+}
+
 export default function TripChatPanel({
   tripId,
   initialDays,
@@ -48,6 +63,7 @@ export default function TripChatPanel({
   const [instruction, setInstruction] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState("");
+  const [updatedItems, setUpdatedItems] = useState<UpdatedItem[]>([]);
 
   async function submitEdit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,6 +72,7 @@ export default function TripChatPanel({
 
     setIsSending(true);
     setError("");
+    setUpdatedItems([]);
     setMessages((current) => [
       ...current,
       { role: "user", content: trimmedInstruction },
@@ -122,6 +139,29 @@ export default function TripChatPanel({
             payload.data
           ) {
             const update = payload.data;
+            const previousItems =
+              days.find((day) => day.dayNumber === update.dayNumber)?.items ?? [];
+            setUpdatedItems(
+              update.items
+                .filter((item) => {
+                  const previousItem = previousItems.find(
+                    (candidate) =>
+                      normalizeItemName(candidate.name) ===
+                      normalizeItemName(item.name),
+                  );
+                  return (
+                    !previousItem ||
+                    previousItem.description !== item.description ||
+                    previousItem.time !== item.time ||
+                    previousItem.category !== item.category ||
+                    previousItem.durationMinutes !== item.durationMinutes
+                  );
+                })
+                .map((item) => ({
+                  dayNumber: update.dayNumber,
+                  name: normalizeItemName(item.name),
+                })),
+            );
             setDays((current) =>
               current.map((day) =>
                 day.dayNumber === update.dayNumber
@@ -185,7 +225,13 @@ export default function TripChatPanel({
                   <p>
                     {item.time && <span className={styles.itemTime}>{item.time} · </span>}
                     <CategoryLabel category={item.category} />
-                    <strong>{item.name}</strong> — {item.description}
+                    <strong>{item.name}</strong>
+                    {updatedItems.some(
+                      (updatedItem) =>
+                        updatedItem.dayNumber === day.dayNumber &&
+                        updatedItem.name === normalizeItemName(item.name),
+                    ) && <span className={styles.updatedTag}>Updated</span>}
+                    {" — "}{item.description}
                   </p>
                   <SourceChips sources={item.sources} />
                 </div>
@@ -223,6 +269,18 @@ export default function TripChatPanel({
               ))}
             </select>
           </label>
+          <div className={styles.suggestions} role="group" aria-label="Suggested changes">
+            {editSuggestions.map((suggestion) => (
+              <button
+                className={styles.suggestion}
+                type="button"
+                key={suggestion}
+                onClick={() => setInstruction(suggestion)}
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
           <label>
             Your change
             <textarea

@@ -54,7 +54,7 @@
 
 .intro h1 {
   margin: 13px 0 12px;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-serif);
   font-size: clamp(38px, 7vw, 58px);
   font-weight: 500;
   letter-spacing: -1.7px;
@@ -63,7 +63,7 @@
 
 .summary,
 .description {
-  color: #74817b;
+  color: #596a61;
   font-size: 13px;
   line-height: 1.7;
 }
@@ -103,19 +103,19 @@
 }
 
 .dayNumber {
-  color: #c17a51;
-  font-family: Georgia, "Times New Roman", serif;
+  color: #8f512f;
+  font-family: var(--font-serif);
   font-size: 14px;
 }
 
 .dayAside time {
-  color: #87918a;
+  color: #596a61;
   font-size: 11px;
 }
 
 .dayContent h2 {
   margin: 5px 0 19px;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-serif);
   font-size: 25px;
   font-weight: 500;
   letter-spacing: -0.4px;
@@ -137,7 +137,7 @@
 
 .activityTime {
   padding-top: 2px;
-  color: #c17a51;
+  color: #8f512f;
   font-size: 11px;
   font-weight: 650;
 }
@@ -151,7 +151,7 @@
 .activity p,
 .empty {
   margin: 0;
-  color: #74817b;
+  color: #596a61;
   font-size: 12px;
   line-height: 1.7;
 }
@@ -163,7 +163,7 @@
 
 .footer {
   margin-top: 26px;
-  color: #87918a;
+  color: #596a61;
   font-size: 11px;
 }
 
@@ -199,6 +199,11 @@
 
   .dayContent h2 {
     font-size: 22px;
+  }
+
+  .activity {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
   }
 
   .footer {

@@ -1,7 +1,18 @@
 import type { Metadata } from "next";
+import { Geist, Playfair_Display } from "next/font/google";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import "./globals.css";
+
+const sans = Geist({
+  subsets: ["latin"],
+  variable: "--font-trip-sans",
+});
+
+const serif = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-trip-serif",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -30,7 +41,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${sans.variable} ${serif.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <SiteHeader />
         {children}
