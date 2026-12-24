@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import type { GuideSourceDetails, ItineraryDayItem } from "@/lib/db/types";
 import SourceChips, {
   CategoryLabel,
@@ -16,6 +17,7 @@ export type TripChatDay = {
   title: string;
   items: (ItineraryDayItem & { sources: GuideSourceDetails[] })[];
   notes?: string;
+  updatedAt: string;
 };
 
 type ChatMessage = {
@@ -38,6 +40,12 @@ type UpdatedItem = {
   name: string;
 };
 
+type PendingChat = {
+  user: string;
+  assistant: string;
+  savedAssistant?: string;
+};
+
 const editSuggestions = [
   "Make this day slower",
   "Add more food",
@@ -46,6 +54,21 @@ const editSuggestions = [
 
 function normalizeItemName(name: string): string {
   return name.trim().toLowerCase();
+}
+
+function hasPendingChatHistory(
+  history: ChatMessage[],
+  pending: PendingChat,
+): boolean {
+  if (!pending.savedAssistant) return false;
+
+  return history.some(
+    (message, index) =>
+      message.role === "user" &&
+      message.content === pending.user &&
+      history[index + 1]?.role === "assistant" &&
+      history[index + 1]?.content === pending.savedAssistant,
+  );
 }
 
 export default function TripChatPanel({
@@ -57,13 +80,64 @@ export default function TripChatPanel({
   initialDays: TripChatDay[];
   initialChatHistory: ChatMessage[];
 }) {
-  const [days, setDays] = useState(initialDays);
-  const [messages, setMessages] = useState(initialChatHistory);
+  const router = useRouter();
+  const hasBeenVisible = useRef(false);
+  const [optimisticDay, setOptimisticDay] = useState<DayUpdate | null>(null);
+  const [pendingChat, setPendingChat] = useState<PendingChat | null>(null);
   const [dayNumber, setDayNumber] = useState(initialDays[0]?.dayNumber ?? 1);
   const [instruction, setInstruction] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState("");
   const [updatedItems, setUpdatedItems] = useState<UpdatedItem[]>([]);
+  const days = initialDays.map((day) => {
+    if (
+      !optimisticDay ||
+      day.dayNumber !== optimisticDay.dayNumber ||
+      day.updatedAt >= optimisticDay.updatedAt
+    ) {
+      return day;
+    }
+
+    return {
+      ...day,
+      title: optimisticDay.title,
+      items: optimisticDay.items,
+      notes: optimisticDay.notes,
+      date: optimisticDay.date,
+    };
+  });
+  const hasSavedPendingChat =
+    pendingChat !== null &&
+    hasPendingChatHistory(initialChatHistory, pendingChat);
+  const messages = [
+    ...initialChatHistory,
+    ...(!pendingChat || hasSavedPendingChat
+      ? []
+      : [
+          { role: "user" as const, content: pendingChat.user },
+          ...(pendingChat.assistant
+            ? [{ role: "assistant" as const, content: pendingChat.assistant }]
+            : []),
+        ]),
+  ];
+
+  useEffect(() => {
+    if (hasBeenVisible.current) {
+      router.refresh();
+    } else {
+      hasBeenVisible.current = true;
+    }
+  }, [router]);
+
+  if (optimisticDay && pendingChat && hasSavedPendingChat) {
+    const savedDay = initialDays.find(
+      (day) => day.dayNumber === optimisticDay.dayNumber,
+    );
+    if (savedDay && savedDay.updatedAt >= optimisticDay.updatedAt) {
+      setOptimisticDay(null);
+      setPendingChat(null);
+    }
+  }
 
   async function submitEdit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -73,10 +147,8 @@ export default function TripChatPanel({
     setIsSending(true);
     setError("");
     setUpdatedItems([]);
-    setMessages((current) => [
-      ...current,
-      { role: "user", content: trimmedInstruction },
-    ]);
+    setOptimisticDay(null);
+    setPendingChat({ user: trimmedInstruction, assistant: "" });
     setInstruction("");
 
     try {
@@ -86,6 +158,7 @@ export default function TripChatPanel({
         body: JSON.stringify({ dayNumber, instruction: trimmedInstruction }),
       });
       if (!response.ok) {
+        setPendingChat(null);
         const payload: unknown = await response.json();
         setError(
           typeof payload === "object" &&
@@ -103,6 +176,8 @@ export default function TripChatPanel({
       const decoder = new TextDecoder();
       let buffer = "";
       let assistantReply = "";
+      let receivedDayUpdate = false;
+      let streamFailed = false;
 
       function processLine(line: string) {
         const payloadText = line.startsWith("data:")
@@ -118,18 +193,9 @@ export default function TripChatPanel({
             const delta = payload.delta;
             if (typeof delta === "string") {
               assistantReply += delta;
-              setMessages((current) => {
-                const next = [...current];
-                if (next.at(-1)?.role === "assistant") {
-                  next[next.length - 1] = {
-                    role: "assistant",
-                    content: assistantReply,
-                  };
-                } else {
-                  next.push({ role: "assistant", content: assistantReply });
-                }
-                return next;
-              });
+              setPendingChat((current) =>
+                current ? { ...current, assistant: assistantReply } : current,
+              );
             }
           }
           if (
@@ -139,6 +205,7 @@ export default function TripChatPanel({
             payload.data
           ) {
             const update = payload.data;
+            receivedDayUpdate = true;
             const previousItems =
               days.find((day) => day.dayNumber === update.dayNumber)?.items ?? [];
             setUpdatedItems(
@@ -162,21 +229,18 @@ export default function TripChatPanel({
                   name: normalizeItemName(item.name),
                 })),
             );
-            setDays((current) =>
-              current.map((day) =>
-                day.dayNumber === update.dayNumber
-                  ? {
-                      ...day,
-                      title: update.title,
-                      items: update.items,
-                      notes: update.notes,
-                      date: update.date,
-                    }
-                  : day,
-              ),
+            setOptimisticDay(update);
+            setPendingChat((current) =>
+              current
+                ? {
+                    ...current,
+                    savedAssistant: `Updated day ${update.dayNumber}: ${update.title}`,
+                  }
+                : current,
             );
           }
           if ("type" in payload && payload.type === "error" && "errorText" in payload) {
+            streamFailed = true;
             setError(String(payload.errorText));
           }
         } catch {
@@ -195,7 +259,16 @@ export default function TripChatPanel({
           break;
         }
       }
+
+      if (receivedDayUpdate && !streamFailed) {
+        router.refresh();
+      } else {
+        setOptimisticDay(null);
+        setPendingChat(null);
+      }
     } catch (caughtError) {
+      setOptimisticDay(null);
+      setPendingChat(null);
       setError(
         caughtError instanceof Error
           ? caughtError.message

@@ -60,6 +60,7 @@ export default async function TripDetailPage({
       ),
     })),
     notes: day.notes,
+    updatedAt: day.updatedAt.toISOString(),
   }));
 
   return (

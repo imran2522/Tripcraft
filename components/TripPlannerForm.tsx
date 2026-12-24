@@ -2,11 +2,7 @@
 
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
-import type { GuideSourceDetails, ItineraryDayItem } from "@/lib/db/types";
-import SourceChips, {
-  CategoryLabel,
-  SourceNote,
-} from "@/components/SourceChips";
+import { useRouter } from "next/navigation";
 import styles from "../app/page.module.css";
 
 const interestOptions = [
@@ -24,54 +20,12 @@ const budgetOptions = [
   { value: "high", label: "Treat yourself", detail: "Make it memorable" },
 ] as const;
 
-type GeneratedDay = {
-  dayNumber: number;
-  city: string;
-  title: string;
-  items: (ItineraryDayItem & { sources: GuideSourceDetails[] })[];
-};
-
-function isGuideSource(value: unknown): value is GuideSourceDetails {
-  return (
-    isRecord(value) &&
-    typeof value.topic === "string" &&
-    typeof value.text === "string" &&
-    typeof value.destinationName === "string" &&
-    (value.origin === undefined ||
-      value.origin === "curated" ||
-      value.origin === "ai-drafted")
-  );
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function isGeneratedDay(value: unknown): value is GeneratedDay {
-  return (
-    isRecord(value) &&
-    typeof value.dayNumber === "number" &&
-    typeof value.city === "string" &&
-    typeof value.title === "string" &&
-    Array.isArray(value.items) &&
-    value.items.every(
-      (item) =>
-        isRecord(item) &&
-        typeof item.name === "string" &&
-        typeof item.description === "string" &&
-        (item.time === undefined || typeof item.time === "string") &&
-        ["food", "sight", "activity", "transport", "rest"].includes(
-          String(item.category),
-        ) &&
-        Array.isArray(item.sourceChunkIds) &&
-        item.sourceChunkIds.every((sourceId) => typeof sourceId === "string") &&
-        Array.isArray(item.sources) &&
-        item.sources.every(isGuideSource),
-    )
-  );
-}
-
 export default function TripPlannerForm() {
+  const router = useRouter();
   const [cities, setCities] = useState(["Lisbon"]);
   const [cityInput, setCityInput] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -81,8 +35,6 @@ export default function TripPlannerForm() {
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [needsSignIn, setNeedsSignIn] = useState(false);
-  const [days, setDays] = useState<GeneratedDay[] | null>(null);
-  const [tripId, setTripId] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   function addCity() {
@@ -112,8 +64,6 @@ export default function TripPlannerForm() {
     event.preventDefault();
     setError("");
     setNeedsSignIn(false);
-    setDays(null);
-
     if (cities.length === 0) {
       setError("Add at least one destination to your trip.");
       return;
@@ -168,15 +118,12 @@ export default function TripPlannerForm() {
 
       if (
         !isRecord(payload) ||
-        typeof payload.tripId !== "string" ||
-        !Array.isArray(payload.days) ||
-        !payload.days.every(isGeneratedDay)
+        typeof payload.tripId !== "string"
       ) {
         throw new Error("The trip planner returned an unexpected response.");
       }
 
-      setTripId(payload.tripId);
-      setDays(payload.days);
+      router.push(`/trips/${payload.tripId}`);
     } catch (caughtError) {
       setError(
         caughtError instanceof Error
@@ -301,36 +248,6 @@ export default function TripPlannerForm() {
         </div>
       )}
 
-      {days && (
-        <section className={styles.itinerary} aria-live="polite">
-          <div className={styles.itineraryHeading}>
-            <div><span className={styles.sectionKicker}>YOUR NEXT CHAPTER</span><h3>Your trip is taking shape.</h3></div>
-            <Link className={styles.tripReference} href={`/trips/${tripId}`}>VIEW TRIP</Link>
-          </div>
-          {days.some((day) => day.items.some((item) => item.sources.length > 0)) && (
-            <SourceNote />
-          )}
-          {days.map((day) => (
-            <article className={styles.itineraryDay} key={day.dayNumber}>
-              <span className={styles.itineraryDayNumber}>DAY {String(day.dayNumber).padStart(2, "0")}</span>
-              <div className={styles.itineraryDayContent}>
-                <span className={styles.itineraryCity}>{day.city}</span>
-                <h4>{day.title}</h4>
-                {day.items.map((item, index) => (
-                  <div className={styles.itineraryItem} key={`${item.name}-${index}`}>
-                    <p>
-                      {item.time && <span className={styles.itemTime}>{item.time} · </span>}
-                      <CategoryLabel category={item.category} />
-                      <strong>{item.name}</strong> — {item.description}
-                    </p>
-                    <SourceChips sources={item.sources} />
-                  </div>
-                ))}
-              </div>
-            </article>
-          ))}
-        </section>
-      )}
     </div>
   );
 }

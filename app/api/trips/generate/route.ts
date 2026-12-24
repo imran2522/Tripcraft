@@ -1,5 +1,6 @@
 import { NoObjectGeneratedError, TypeValidationError } from "ai";
 import { ObjectId } from "mongodb";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { auth } from "@/auth";
@@ -10,10 +11,6 @@ import {
   DAILY_TRIP_LIMIT,
 } from "@/lib/db/usage";
 import type { Trip } from "@/lib/db/types";
-import {
-  getGuideSources,
-  resolveGuideSourceDetails,
-} from "@/lib/db/guideSources";
 import {
   clientPromise,
   getDestinations,
@@ -150,58 +147,16 @@ export async function POST(request: Request): Promise<Response> {
         .find({ tripId: existingTrip._id, ownerId: sessionUser.id })
         .sort({ dayNumber: 1 })
         .toArray();
-      const destinationIds = [
-        ...new Map(
-          savedDays.map((day) => [
-            day.destinationId.toHexString(),
-            day.destinationId,
-          ]),
-        ).values(),
-      ];
       if (savedDays.length === 0) {
         throw new Error(
           "The saved itinerary is incomplete and cannot be reused.",
         );
       }
 
-      const destinations = await (
-        await getDestinations()
-      )
-        .find({ _id: { $in: destinationIds } })
-        .project({ _id: 1, name: 1 })
-        .toArray();
-      const destinationNames = new Map(
-        destinations.map(({ _id, name }) => [_id.toHexString(), name]),
-      );
-      const guideSources = await getGuideSources(savedDays);
-      const days = savedDays.map((day) => {
-        const city = destinationNames.get(day.destinationId.toHexString());
-        if (!city) {
-          throw new Error(
-            "The saved itinerary references an unavailable destination.",
-          );
-        }
-
-        return {
-          dayNumber: day.dayNumber,
-          city,
-          title: day.title,
-          items: day.items.map((item) => ({
-            ...item,
-            sources: resolveGuideSourceDetails(
-              guideSources,
-              day.destinationId,
-              item.sourceChunkIds,
-            ),
-          })),
-        };
-      });
-
+      revalidatePath("/trips");
+      revalidatePath(`/trips/${existingTrip._id.toHexString()}`);
       return Response.json(
-        {
-          tripId: existingTrip._id.toHexString(),
-          days,
-        },
+        { tripId: existingTrip._id.toHexString() },
         { status: 200 },
       );
     }
@@ -246,23 +201,6 @@ export async function POST(request: Request): Promise<Response> {
 
       return destinationId;
     });
-    const guideSources = await getGuideSources(
-      days.map((day, index) => ({
-        destinationId: dayDestinationIds[index],
-        items: day.items,
-      })),
-    );
-    const daysWithSources = days.map((day, index) => ({
-      ...day,
-      items: day.items.map((item) => ({
-        ...item,
-        sources: resolveGuideSourceDetails(
-          guideSources,
-          dayDestinationIds[index],
-          item.sourceChunkIds,
-        ),
-      })),
-    }));
     const tripId = new ObjectId();
     const now = new Date();
     const trip: Trip = {
@@ -313,10 +251,9 @@ export async function POST(request: Request): Promise<Response> {
       await dbSession.endSession();
     }
 
-    return Response.json(
-      { tripId: tripId.toHexString(), days: daysWithSources },
-      { status: 201 },
-    );
+    revalidatePath("/trips");
+    revalidatePath(`/trips/${tripId.toHexString()}`);
+    return Response.json({ tripId: tripId.toHexString() }, { status: 201 });
   } catch (error) {
     console.error("Trip itinerary generation and save failed:", error);
     if (isRateLimitError(error)) {

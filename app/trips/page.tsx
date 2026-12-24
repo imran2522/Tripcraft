@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { connection } from "next/server";
 import { auth } from "@/auth";
+import RefreshOnVisit from "@/components/RefreshOnVisit";
 import { formatDate, getTripDayCount } from "@/lib/format";
 import { getTrips } from "@/lib/mongodb";
 import styles from "./trips.module.css";
@@ -22,6 +23,7 @@ export default async function TripsPage() {
 
   return (
     <main className={styles.page}>
+      <RefreshOnVisit />
       <div className={styles.heading}>
         <span>YOUR TRIP COLLECTION</span>
         <h1>My trips</h1>

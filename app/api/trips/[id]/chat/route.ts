@@ -4,6 +4,7 @@ import {
   type UIMessage,
 } from "ai";
 import { ObjectId } from "mongodb";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { auth } from "@/auth";
@@ -211,6 +212,8 @@ export async function POST(
           await dbSession.endSession();
         }
 
+        revalidatePath("/trips");
+        revalidatePath(`/trips/${id}`);
         writer.write({
           type: "text-start",
           id: "edit-reply",
