@@ -2,6 +2,8 @@
 
 TripCraft is an AI-assisted trip planner that turns a short travel brief into a day-by-day itinerary. It retrieves destination guide content from MongoDB Atlas, uses Gemini or optional Groq chat generation, and supports authenticated itinerary editing.
 
+Live site: https://tripcraft-new.vercel.app
+
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/cloud/atlas)
@@ -24,7 +26,6 @@ Implemented:
 Planned:
 
 - Share-link management controls in the user interface
-- Production deployment
 - Live travel, flight, hotel, and booking providers
 - Broader destination coverage
 
@@ -92,11 +93,13 @@ cp .env.example .env.local
 ```
 
 Set the values in `.env.local` as described below.
+For local development, set `NEXT_PUBLIC_SITE_URL=http://localhost:3000`.
 
 ### Environment variables
 
 | Variable | Purpose |
 | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Public site URL used for metadata and link previews; use `http://localhost:3000` locally |
 | `MONGODB_URI` | MongoDB Atlas connection string; required by the app and seed script |
 | `MONGODB_DB` | Database name; defaults to `tripcraft` |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Google AI API key for Gemini chat and embeddings |
@@ -235,11 +238,9 @@ Open `http://localhost:3000`.
 
 ## Deployment
 
-Deploy with the standard Next.js setup on Vercel. Add the environment variables from this README to Vercel and ensure the production callback for your deployment domain is listed under **Authorized redirect URIs** in the Google OAuth client.
+Deploy with the standard Next.js setup on Vercel. Add the environment variables from this README to Vercel, including `NEXT_PUBLIC_SITE_URL=https://tripcraft-new.vercel.app`, and ensure the production callback for your deployment domain is listed under **Authorized redirect URIs** in the Google OAuth client.
 
 For MongoDB Atlas, allow local and deployment network access and use a dedicated database user.
-
-Production deployment and a production demo URL are still planned.
 
 ## Limitations
 
