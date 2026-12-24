@@ -41,6 +41,23 @@
   color: #246a5d;
 }
 
+.credit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #89948c;
+  font-size: 10px;
+}
+
+.credit a {
+  color: #566760;
+  text-decoration: none;
+}
+
+.credit a:hover {
+  color: #246a5d;
+}
+
 @media (max-width: 760px) {
   .footer {
     width: calc(100% - 32px);
@@ -52,6 +69,11 @@
 
   .footer > span {
     order: 1;
+    width: 100%;
+  }
+
+  .credit {
+    order: 2;
     width: 100%;
   }
 }

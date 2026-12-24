@@ -1,5 +1,76 @@
+import { cacheLife } from "next/cache";
+import Link from "next/link";
+import { Suspense } from "react";
 import TripPlannerForm from "@/components/TripPlannerForm";
+import { getSharedItinerary } from "@/lib/db/sharedTrip";
 import styles from "./page.module.css";
+
+const exampleSlug = "example-istanbul-3-days";
+
+async function ExampleItineraryPreview() {
+  "use cache";
+  cacheLife("max");
+
+  const shared = await getSharedItinerary(exampleSlug);
+  if (!shared) {
+    return null;
+  }
+
+  const activities = shared.days
+    .flatMap((day) =>
+      day.items.map((item) => ({ dayNumber: day.dayNumber, item })),
+    )
+    .slice(0, 3);
+  const cities = shared.trip.brief.cities;
+
+  return (
+    <section
+      className={styles.heroVisual}
+      aria-label={`${shared.trip.title} example itinerary preview`}
+    >
+      <div className={styles.sun} aria-hidden="true" />
+      <article className={styles.postcard}>
+        <div className={styles.postcardBody}>
+          <div className={styles.postcardTopline}>
+            <span>EXAMPLE ITINERARY</span>
+            <span>{shared.days.length} DAYS</span>
+          </div>
+          <h2>{shared.trip.title}</h2>
+          <p>{cities.join(" · ")}</p>
+          <div className={styles.previewDivider} />
+          {activities.map(({ dayNumber, item }, index) => (
+            <div
+              className={styles.previewDay}
+              key={`${dayNumber}-${item.name}-${index}`}
+            >
+              <span className={styles.dayNumber}>
+                {String(dayNumber).padStart(2, "0")}
+              </span>
+              <strong>{item.name}</strong>
+            </div>
+          ))}
+          <Link className={styles.previewLink} href={`/share/${exampleSlug}`}>
+            See the full itinerary <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+      </article>
+    </section>
+  );
+}
+
+function ExamplePreviewSkeleton() {
+  return (
+    <div className={styles.heroVisual} aria-hidden="true">
+      <div className={styles.sun} />
+      <div className={styles.previewSkeleton}>
+        <span />
+        <span />
+        <span />
+        <span />
+      </div>
+    </div>
+  );
+}
 
 export default function Home() {
   return (
@@ -9,26 +80,16 @@ export default function Home() {
           <div className={styles.eyebrow}><span className={styles.sparkle} aria-hidden="true">✳</span>A little more wonder, a lot less planning</div>
           <h1>Your next trip<br />starts <span>with a feeling.</span></h1>
           <p>Tell us what you love. We&apos;ll turn it into a thoughtful, day-by-day trip that feels like yours.</p>
-          <a className={styles.primaryLink} href="#plan">Plan my trip <span aria-hidden="true">↓</span></a>
-        </div>
-        <div className={styles.heroVisual} aria-label="A preview of a Lisbon travel itinerary">
-          <div className={styles.sun} />
-          <div className={styles.postcard}>
-            <div className={styles.postcardImage}>
-              <div className={styles.imageLabel}>LISBON, PORTUGAL</div>
-              <div className={`${styles.hill} ${styles.hillBack}`} />
-              <div className={`${styles.hill} ${styles.hillFront}`} />
-              <div className={styles.tram}>28</div>
-              <div className={styles.sunDot} />
-            </div>
-            <div className={styles.postcardBody}>
-              <div className={styles.postcardTopline}><span>YOUR LITTLE GETAWAY</span><span className={styles.postcardStars}>✳ ✳ ✳</span></div>
-              <h2>Lisbon, at your pace</h2>
-              <p>3 days · food, culture & slow mornings</p>
-            </div>
+          <div className={styles.heroActions}>
+            <a className={styles.primaryLink} href="#plan">Plan my trip <span aria-hidden="true">↓</span></a>
+            <Link className={styles.secondaryLink} href={`/share/${exampleSlug}`}>
+              See a finished itinerary
+            </Link>
           </div>
-          <div className={styles.floatingNote}><span aria-hidden="true">✦</span>Thoughtfully made for you</div>
         </div>
+        <Suspense fallback={<ExamplePreviewSkeleton />}>
+          <ExampleItineraryPreview />
+        </Suspense>
       </section>
 
       <section className={styles.promise} id="how-it-works">
@@ -37,6 +98,42 @@ export default function Home() {
         <div className={styles.promiseItem}><span className={styles.promiseIcon}>02</span><div><strong>We find your rhythm</strong><span>Get a day-by-day plan shaped around you.</span></div></div>
         <span className={styles.promiseDivider} aria-hidden="true" />
         <div className={styles.promiseItem}><span className={styles.promiseIcon}>03</span><div><strong>Make it your own</strong><span>Good trips leave room for a happy detour.</span></div></div>
+      </section>
+
+      <section className={styles.underHood} aria-labelledby="under-the-hood-title">
+        <div className={styles.underHoodIntro}>
+          <span className={styles.sectionKicker}>A LITTLE OF THE MAGIC</span>
+          <h2 id="under-the-hood-title">Under the hood</h2>
+          <p>
+            Tripcraft finds relevant destination-guide passages with Atlas
+            Vector Search, then uses the configured model (Gemini by default)
+            through the Vercel AI SDK to draft a structured day-by-day
+            itinerary. Each activity must cite a retrieved passage, and those
+            citations are checked against the passages retrieved for the trip.
+            When a city has no guide in the database yet, Tripcraft creates and
+            stores one on demand.
+          </p>
+        </div>
+        <ul className={styles.stackChips} aria-label="Technology stack">
+          {[
+            "Next.js",
+            "TypeScript",
+            "MongoDB Atlas Vector Search",
+            "Gemini via the Vercel AI SDK",
+            "Auth.js",
+            "Vercel",
+          ].map((technology) => (
+            <li key={technology}>{technology}</li>
+          ))}
+        </ul>
+        <a
+          className={styles.sourceLink}
+          href="https://github.com/imran2522/tripcraft"
+          target="_blank"
+          rel="noreferrer"
+        >
+          View source <span aria-hidden="true">↗</span>
+        </a>
       </section>
 
       <section className={styles.plannerSection} id="plan">

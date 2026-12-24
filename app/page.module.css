@@ -147,6 +147,13 @@
   line-height: 1.8;
 }
 
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
 .primaryLink {
   display: inline-flex;
   align-items: center;
@@ -171,6 +178,26 @@
 
 .primaryLink span {
   font-size: 16px;
+}
+
+.secondaryLink {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border: 1px solid #dfe5dc;
+  border-radius: 7px;
+  color: var(--teal-dark);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 650;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.secondaryLink:hover {
+  border-color: #b7cabb;
+  background: #f7faf5;
 }
 
 .socialProof {
@@ -235,212 +262,118 @@
   transform: rotate(1.7deg);
 }
 
-.postcardImage {
-  position: relative;
-  height: 210px;
-  overflow: hidden;
-  background: linear-gradient(155deg, #cce3dd 0%, #e8ead5 43%, #f5c99d 100%);
-}
-
-.postcardImage::after {
-  position: absolute;
-  right: -24px;
-  bottom: -36px;
-  width: 110%;
-  height: 95px;
-  border-radius: 50% 50% 0 0;
-  background: #568473;
-  content: "";
-  transform: rotate(-8deg);
-}
-
-.imageLabel {
-  position: absolute;
-  z-index: 4;
-  top: 18px;
-  left: 20px;
-  color: #36584b;
-  font-size: 9px;
-  font-weight: 750;
-  letter-spacing: 1.7px;
-}
-
-.sunDot {
-  position: absolute;
-  top: 45px;
-  right: 66px;
-  z-index: 1;
-  width: 57px;
-  height: 57px;
-  border-radius: 50%;
-  background: #e9a978;
-  opacity: 0.8;
-}
-
-.hill {
-  position: absolute;
-  bottom: 11px;
-  border-radius: 50% 50% 0 0;
-}
-
-.hillBack {
-  z-index: 2;
-  left: -45px;
-  width: 300px;
-  height: 99px;
-  background: #90ad8e;
-  transform: rotate(-8deg);
-}
-
-.hillFront {
-  z-index: 3;
-  right: -64px;
-  width: 330px;
-  height: 112px;
-  background: #d18d68;
-  transform: rotate(8deg);
-}
-
-.tram {
-  position: absolute;
-  z-index: 5;
-  right: 85px;
-  bottom: 57px;
-  display: grid;
-  width: 62px;
-  height: 80px;
-  place-items: center;
-  border: 3px solid #f8edda;
-  border-radius: 26px 26px 8px 8px;
-  color: #f8edda;
-  background: #d17d4d;
-  font-family: Georgia, serif;
-  font-size: 17px;
-  font-weight: 700;
-  box-shadow: 0 4px 8px #593e3128;
-}
-
-.windowRows {
-  position: absolute;
-  z-index: 6;
-  right: 95px;
-  bottom: 82px;
-  display: flex;
-  gap: 7px;
-}
-
-.windowRows i {
-  width: 9px;
-  height: 14px;
-  border-radius: 4px 4px 1px 1px;
-  background: #f4d8ac;
-}
-
 .postcardBody {
-  padding: 20px 24px 12px;
+  padding: 24px 26px 21px;
 }
 
 .postcardTopline {
   display: flex;
   justify-content: space-between;
+  gap: 12px;
   color: #8c958d;
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 750;
   letter-spacing: 1.2px;
-}
-
-.postcardStars {
-  color: #d08c57;
-  letter-spacing: 3px;
 }
 
 .postcardBody h2 {
   margin: 11px 0 5px;
   color: #233d37;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 24px;
+  font-size: 27px;
   font-weight: 500;
   letter-spacing: -0.5px;
 }
 
 .postcardBody > p {
-  margin: 0;
+  margin: 0 0 3px;
   color: #7e8880;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .previewDivider {
   height: 1px;
-  margin: 17px 0 8px;
+  margin: 17px 0 6px;
   background: #eeeee7;
 }
 
 .previewDay {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 48px;
+  gap: 13px;
+  min-height: 44px;
+  border-bottom: 1px solid #f0f0ea;
 }
 
 .dayNumber {
+  flex: 0 0 24px;
   color: #c17a51;
   font-family: Georgia, serif;
-  font-size: 14px;
-}
-
-.previewDay > div {
-  display: grid;
-  gap: 3px;
-  flex: 1;
+  font-size: 13px;
 }
 
 .previewDay strong {
   color: #354c45;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 650;
 }
 
-.previewDay small {
-  color: #909891;
-  font-size: 9px;
+.previewLink,
+.sourceLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--teal);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.previewLink {
+  margin-top: 16px;
+}
+
+.previewLink:hover,
+.sourceLink:hover {
+  color: var(--teal-dark);
+}
+
+.previewSkeleton {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: min(100%, 410px);
+  gap: 15px;
+  padding: 28px;
+  border: 1px solid #eeece4;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 22px 55px #263e3218, 0 2px 8px #263e3208;
+}
+
+.previewSkeleton span {
+  height: 13px;
+  border-radius: 999px;
+  background: #edf1e9;
+}
+
+.previewSkeleton span:first-child {
+  width: 38%;
+  height: 9px;
+}
+
+.previewSkeleton span:nth-child(2) {
+  width: 72%;
+  height: 25px;
+}
+
+.previewSkeleton span:last-child {
+  width: 58%;
 }
 
 .previewArrow {
   color: #a4aea7;
   font-size: 13px;
-}
-
-.floatingNote {
-  position: absolute;
-  z-index: 2;
-  right: -4px;
-  bottom: 44px;
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  padding: 12px 16px;
-  border: 1px solid #eeece4;
-  border-radius: 7px;
-  color: #52635b;
-  background: #fffefa;
-  box-shadow: 0 8px 24px #263e3212;
-  font-size: 10px;
-  font-weight: 600;
-  transform: rotate(-2deg);
-}
-
-.floatingNote span {
-  color: #d08c57;
-  font-size: 15px;
-}
-
-.doodle {
-  position: absolute;
-  top: 38px;
-  left: 5px;
-  color: #cf8b5a;
-  font-size: 38px;
-  transform: rotate(-12deg);
 }
 
 .promise {
@@ -492,6 +425,58 @@
   width: 1px;
   height: 37px;
   background: #e8e7dd;
+}
+
+.underHood {
+  width: min(1120px, calc(100% - 64px));
+  margin: 88px auto 0;
+  padding: 42px 46px;
+  border: 1px solid #ebeae0;
+  border-radius: 9px;
+  background: #fcfbf7;
+}
+
+.underHoodIntro {
+  max-width: 760px;
+}
+
+.underHoodIntro h2 {
+  margin: 11px 0 12px;
+  color: #203d37;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -0.8px;
+}
+
+.underHoodIntro p {
+  margin: 0;
+  color: #64736d;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.stackChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 23px 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.stackChips li {
+  padding: 8px 11px;
+  border: 1px solid #e2e8de;
+  border-radius: 999px;
+  color: #456453;
+  background: #f5f8f2;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.sourceLink {
+  font-size: 12px;
 }
 
 .plannerSection {
@@ -1063,20 +1048,16 @@
     margin-inline: auto;
   }
 
+  .heroActions {
+    justify-content: center;
+  }
+
   .heroVisual {
     min-height: 440px;
   }
 
   .sun {
     right: 12%;
-  }
-
-  .doodle {
-    left: 9%;
-  }
-
-  .floatingNote {
-    right: 7%;
   }
 
   .promise {
@@ -1097,6 +1078,12 @@
   .plannerSection {
     padding-top: 73px;
     padding-bottom: 70px;
+  }
+
+  .underHood {
+    width: min(100% - 40px, 620px);
+    margin-top: 68px;
+    padding: 30px 26px;
   }
 }
 
@@ -1145,6 +1132,15 @@
     font-size: 13px;
   }
 
+  .heroActions {
+    gap: 9px;
+  }
+
+  .secondaryLink {
+    padding-inline: 12px;
+    font-size: 11px;
+  }
+
   .heroVisual {
     min-height: 375px;
   }
@@ -1160,29 +1156,12 @@
     width: min(100%, 350px);
   }
 
-  .postcardImage {
-    height: 174px;
-  }
-
   .postcardBody {
-    padding: 17px 18px 10px;
+    padding: 20px 18px 18px;
   }
 
   .postcardBody h2 {
-    font-size: 21px;
-  }
-
-  .floatingNote {
-    right: -4px;
-    bottom: 19px;
-    padding: 10px 12px;
-    font-size: 9px;
-  }
-
-  .doodle {
-    top: 15px;
-    left: -2px;
-    font-size: 31px;
+    font-size: 23px;
   }
 
   .sectionIntro h2 {
@@ -1191,6 +1170,28 @@
 
   .plannerCard {
     padding: 25px 19px 22px;
+  }
+
+  .underHood {
+    width: calc(100% - 32px);
+    margin-top: 58px;
+    padding: 25px 19px;
+  }
+
+  .underHoodIntro h2 {
+    font-size: 30px;
+  }
+
+  .underHoodIntro p {
+    font-size: 12px;
+  }
+
+  .stackChips {
+    gap: 7px;
+  }
+
+  .stackChips li {
+    font-size: 9px;
   }
 
   .formHeader h3 {
