@@ -2,6 +2,11 @@
 
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
+import type { GuideSourceDetails, ItineraryDayItem } from "@/lib/db/types";
+import SourceChips, {
+  CategoryLabel,
+  SourceNote,
+} from "@/components/SourceChips";
 import styles from "../app/page.module.css";
 
 const interestOptions = [
@@ -23,8 +28,20 @@ type GeneratedDay = {
   dayNumber: number;
   city: string;
   title: string;
-  items: { name: string; description: string; time?: string }[];
+  items: (ItineraryDayItem & { sources: GuideSourceDetails[] })[];
 };
+
+function isGuideSource(value: unknown): value is GuideSourceDetails {
+  return (
+    isRecord(value) &&
+    typeof value.topic === "string" &&
+    typeof value.text === "string" &&
+    typeof value.destinationName === "string" &&
+    (value.origin === undefined ||
+      value.origin === "curated" ||
+      value.origin === "ai-drafted")
+  );
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -42,7 +59,14 @@ function isGeneratedDay(value: unknown): value is GeneratedDay {
         isRecord(item) &&
         typeof item.name === "string" &&
         typeof item.description === "string" &&
-        (item.time === undefined || typeof item.time === "string"),
+        (item.time === undefined || typeof item.time === "string") &&
+        ["food", "sight", "activity", "transport", "rest"].includes(
+          String(item.category),
+        ) &&
+        Array.isArray(item.sourceChunkIds) &&
+        item.sourceChunkIds.every((sourceId) => typeof sourceId === "string") &&
+        Array.isArray(item.sources) &&
+        item.sources.every(isGuideSource),
     )
   );
 }
@@ -283,6 +307,9 @@ export default function TripPlannerForm() {
             <div><span className={styles.sectionKicker}>YOUR NEXT CHAPTER</span><h3>Your trip is taking shape.</h3></div>
             <Link className={styles.tripReference} href={`/trips/${tripId}`}>VIEW TRIP</Link>
           </div>
+          {days.some((day) => day.items.some((item) => item.sources.length > 0)) && (
+            <SourceNote />
+          )}
           {days.map((day) => (
             <article className={styles.itineraryDay} key={day.dayNumber}>
               <span className={styles.itineraryDayNumber}>DAY {String(day.dayNumber).padStart(2, "0")}</span>
@@ -290,10 +317,14 @@ export default function TripPlannerForm() {
                 <span className={styles.itineraryCity}>{day.city}</span>
                 <h4>{day.title}</h4>
                 {day.items.map((item, index) => (
-                  <p className={styles.itineraryItem} key={`${item.name}-${index}`}>
-                    {item.time && <span>{item.time} · </span>}
-                    <strong>{item.name}</strong> — {item.description}
-                  </p>
+                  <div className={styles.itineraryItem} key={`${item.name}-${index}`}>
+                    <p>
+                      {item.time && <span className={styles.itemTime}>{item.time} · </span>}
+                      <CategoryLabel category={item.category} />
+                      <strong>{item.name}</strong> — {item.description}
+                    </p>
+                    <SourceChips sources={item.sources} />
+                  </div>
                 ))}
               </div>
             </article>

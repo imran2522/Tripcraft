@@ -138,6 +138,7 @@ export async function getOrCreateDestinationGuide(
     _id: new ObjectId(),
     slug,
     name: city,
+    origin: "ai-drafted",
     country: output.country,
     region: output.region,
     summary: output.summary,

@@ -7,10 +7,23 @@ export interface GuideChunk {
   embedding?: number[];
 }
 
+export type DestinationOrigin = "curated" | "ai-drafted";
+
+export interface GuideSource {
+  id: string;
+  topic: string;
+  text: string;
+  destinationName: string;
+  origin?: DestinationOrigin;
+}
+
+export type GuideSourceDetails = Omit<GuideSource, "id">;
+
 export interface Destination extends Document {
   _id: ObjectId;
   slug: string;
   name: string;
+  origin?: DestinationOrigin;
   country: string;
   region: string;
   summary: string;

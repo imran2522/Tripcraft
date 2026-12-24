@@ -290,6 +290,7 @@ async function seedDestinations(
       {
         $set: {
           ...destinationFields,
+          origin: "curated",
           guideChunks,
           updatedAt: now,
         },

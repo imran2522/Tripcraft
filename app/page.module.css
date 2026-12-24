@@ -989,12 +989,16 @@
   line-height: 1.6;
 }
 
+.itineraryItem p {
+  margin: 0;
+}
+
 .itineraryItem strong {
   color: #4a6054;
   font-weight: 650;
 }
 
-.itineraryItem span {
+.itemTime {
   color: #a07354;
 }
 

@@ -4,7 +4,12 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ObjectId } from "mongodb";
 import type { ItineraryDay } from "@/lib/db/types";
+import { getGuideSources, resolveGuideSourceDetails } from "@/lib/db/guideSources";
 import { getDestinations, getItineraryDays, getTrips } from "@/lib/mongodb";
+import SourceChips, {
+  CategoryLabel,
+  SourceNote,
+} from "@/components/SourceChips";
 import styles from "./share.module.css";
 
 export const instant = false;
@@ -51,6 +56,7 @@ const getSharedItinerary = cache(async (slug: string) => {
     })
     .sort({ dayNumber: 1 })
     .toArray();
+  const guideSources = await getGuideSources(days);
 
   const destinationIds = [
     ...new Set(days.map((day) => day.destinationId.toHexString())),
@@ -72,6 +78,7 @@ const getSharedItinerary = cache(async (slug: string) => {
   return {
     trip,
     days,
+    guideSources,
     destinationNames: new Map(
       destinations.map((destination) => [
         destination._id.toHexString(),
@@ -141,7 +148,17 @@ export default async function SharedTripPage({
     notFound();
   }
 
-  const { trip, days, destinationNames } = shared;
+  const { trip, days, destinationNames, guideSources } = shared;
+  const hasResolvedSources = days.some((day) =>
+    day.items.some(
+      (item) =>
+        resolveGuideSourceDetails(
+          guideSources,
+          day.destinationId,
+          item.sourceChunkIds,
+        ).length > 0,
+    ),
+  );
 
   return (
     <main className={styles.page}>
@@ -159,6 +176,7 @@ export default async function SharedTripPage({
       </section>
 
       <section className={styles.itinerary} aria-label="Trip itinerary">
+        {hasResolvedSources && <SourceNote />}
         {days.length === 0 ? (
           <p className={styles.empty}>This itinerary doesn&apos;t have any days yet.</p>
         ) : (
@@ -191,8 +209,18 @@ export default async function SharedTripPage({
                         </time>
                       )}
                       <div>
-                        <h3>{item.name}</h3>
+                        <h3>
+                          <CategoryLabel category={item.category} />
+                          {item.name}
+                        </h3>
                         <p>{item.description}</p>
+                        <SourceChips
+                          sources={resolveGuideSourceDetails(
+                            guideSources,
+                            day.destinationId,
+                            item.sourceChunkIds,
+                          )}
+                        />
                       </div>
                     </li>
                   ))}

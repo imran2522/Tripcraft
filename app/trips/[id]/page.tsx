@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { auth } from "@/auth";
 import TripChatPanel, { type TripChatDay } from "@/components/TripChatPanel";
+import { getGuideSources, resolveGuideSourceDetails } from "@/lib/db/guideSources";
 import { getDestinations, getItineraryDays, getTrips } from "@/lib/mongodb";
 import styles from "../trips.module.css";
 
@@ -33,6 +34,7 @@ export default async function TripDetailPage({
     .find({ tripId, ownerId: sessionUser.id })
     .sort({ dayNumber: 1 })
     .toArray();
+  const guideSources = await getGuideSources(savedDays);
 
   const destinations = await (
     await getDestinations()
@@ -48,7 +50,14 @@ export default async function TripDetailPage({
     date: day.date.toISOString(),
     city: destinationNames.get(day.destinationId.toHexString()) ?? trip.brief.cities[0] ?? "Destination",
     title: day.title,
-    items: day.items,
+    items: day.items.map((item) => ({
+      ...item,
+      sources: resolveGuideSourceDetails(
+        guideSources,
+        day.destinationId,
+        item.sourceChunkIds,
+      ),
+    })),
     notes: day.notes,
   }));
 

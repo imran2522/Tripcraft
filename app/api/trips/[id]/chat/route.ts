@@ -8,7 +8,15 @@ import { z } from "zod";
 
 import { auth } from "@/auth";
 import { AI_QUOTA_BUSY_MESSAGE, isRateLimitError } from "@/lib/ai/errors";
-import type { ItineraryDay, Trip } from "@/lib/db/types";
+import type {
+  GuideSourceDetails,
+  ItineraryDay,
+  Trip,
+} from "@/lib/db/types";
+import {
+  getGuideSources,
+  resolveGuideSourceDetails,
+} from "@/lib/db/guideSources";
 import {
   countChatMessagesToday,
   DAILY_CHAT_MESSAGE_LIMIT,
@@ -18,10 +26,15 @@ import { reviseItineraryDay } from "@/lib/rag/reviseItineraryDay";
 
 export const maxDuration = 60;
 
+type DayUpdateItem = ItineraryDay["items"][number] & {
+  sources: GuideSourceDetails[];
+};
+
 type DayUpdateData = Omit<
   Pick<ItineraryDay, "dayNumber" | "date" | "title" | "items" | "notes">,
-  "date"
+  "date" | "items"
 > & {
+  items: DayUpdateItem[];
   _id: string;
   date: string;
   updatedAt: string;
@@ -120,6 +133,17 @@ export async function POST(
           day,
           parsedRequest.data.instruction,
         );
+        const guideSources = await getGuideSources([
+          { destinationId: day.destinationId, items: revision.items },
+        ]);
+        const itemsWithSources: DayUpdateItem[] = revision.items.map((item) => ({
+          ...item,
+          sources: resolveGuideSourceDetails(
+            guideSources,
+            day.destinationId,
+            item.sourceChunkIds,
+          ),
+        }));
         const now = new Date();
         const assistantMessage = `Updated day ${day.dayNumber}: ${revision.title}`;
         const chatEntries: Trip["chatHistory"] = [
@@ -207,7 +231,7 @@ export async function POST(
             dayNumber: day.dayNumber,
             date: day.date.toISOString(),
             title: revision.title,
-            items: revision.items,
+            items: itemsWithSources,
             notes: revision.notes,
             updatedAt: now.toISOString(),
           },

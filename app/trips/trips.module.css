@@ -187,6 +187,14 @@
   line-height: 1.6;
 }
 
+.item p {
+  margin: 0;
+}
+
+.itemTime {
+  color: #a07354;
+}
+
 .chat {
   position: sticky;
   top: 24px;

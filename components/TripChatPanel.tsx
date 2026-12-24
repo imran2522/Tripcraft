@@ -1,6 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import type { GuideSourceDetails, ItineraryDayItem } from "@/lib/db/types";
+import SourceChips, {
+  CategoryLabel,
+  SourceNote,
+} from "@/components/SourceChips";
 import styles from "../app/trips/trips.module.css";
 
 export type TripChatDay = {
@@ -9,12 +14,7 @@ export type TripChatDay = {
   date: string;
   city: string;
   title: string;
-  items: {
-    time?: string;
-    name: string;
-    description: string;
-    category: "food" | "sight" | "activity" | "transport" | "rest";
-  }[];
+  items: (ItineraryDayItem & { sources: GuideSourceDetails[] })[];
   notes?: string;
 };
 
@@ -169,6 +169,9 @@ export default function TripChatPanel({
   return (
     <>
       <section className={styles.itinerary}>
+        {days.some((day) => day.items.some((item) => item.sources.length > 0)) && (
+          <SourceNote />
+        )}
         {days.map((day) => (
           <article className={styles.day} key={day._id}>
             <span className={styles.dayNumber}>
@@ -178,10 +181,14 @@ export default function TripChatPanel({
               <span className={styles.dayCity}>{day.city}</span>
               <h2>{day.title}</h2>
               {day.items.map((item, index) => (
-                <p className={styles.item} key={`${item.name}-${index}`}>
-                  {item.time && <span>{item.time} · </span>}
-                  <strong>{item.name}</strong> — {item.description}
-                </p>
+                <div className={styles.item} key={`${item.name}-${index}`}>
+                  <p>
+                    {item.time && <span className={styles.itemTime}>{item.time} · </span>}
+                    <CategoryLabel category={item.category} />
+                    <strong>{item.name}</strong> — {item.description}
+                  </p>
+                  <SourceChips sources={item.sources} />
+                </div>
               ))}
               {day.notes && <p className={styles.item}>{day.notes}</p>}
             </div>

@@ -24,6 +24,7 @@ const destinationsValidator = {
       _id: { bsonType: "objectId" },
       slug: { bsonType: "string" },
       name: { bsonType: "string" },
+      origin: { enum: ["curated", "ai-drafted"] },
       country: { bsonType: "string" },
       region: { bsonType: "string" },
       summary: { bsonType: "string" },

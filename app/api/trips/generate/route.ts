@@ -11,6 +11,10 @@ import {
 } from "@/lib/db/usage";
 import type { Trip } from "@/lib/db/types";
 import {
+  getGuideSources,
+  resolveGuideSourceDetails,
+} from "@/lib/db/guideSources";
+import {
   clientPromise,
   getDestinations,
   getItineraryDays,
@@ -169,6 +173,7 @@ export async function POST(request: Request): Promise<Response> {
       const destinationNames = new Map(
         destinations.map(({ _id, name }) => [_id.toHexString(), name]),
       );
+      const guideSources = await getGuideSources(savedDays);
       const days = savedDays.map((day) => {
         const city = destinationNames.get(day.destinationId.toHexString());
         if (!city) {
@@ -181,7 +186,14 @@ export async function POST(request: Request): Promise<Response> {
           dayNumber: day.dayNumber,
           city,
           title: day.title,
-          items: day.items,
+          items: day.items.map((item) => ({
+            ...item,
+            sources: resolveGuideSourceDetails(
+              guideSources,
+              day.destinationId,
+              item.sourceChunkIds,
+            ),
+          })),
         };
       });
 
@@ -234,6 +246,23 @@ export async function POST(request: Request): Promise<Response> {
 
       return destinationId;
     });
+    const guideSources = await getGuideSources(
+      days.map((day, index) => ({
+        destinationId: dayDestinationIds[index],
+        items: day.items,
+      })),
+    );
+    const daysWithSources = days.map((day, index) => ({
+      ...day,
+      items: day.items.map((item) => ({
+        ...item,
+        sources: resolveGuideSourceDetails(
+          guideSources,
+          dayDestinationIds[index],
+          item.sourceChunkIds,
+        ),
+      })),
+    }));
     const tripId = new ObjectId();
     const now = new Date();
     const trip: Trip = {
@@ -285,7 +314,7 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     return Response.json(
-      { tripId: tripId.toHexString(), days },
+      { tripId: tripId.toHexString(), days: daysWithSources },
       { status: 201 },
     );
   } catch (error) {

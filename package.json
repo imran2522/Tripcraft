@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed": "node --conditions=react-server --import tsx scripts/seed.ts"
+    "seed": "node --conditions=react-server --import tsx scripts/seed.ts",
+    "backfill-origin": "node --conditions=react-server --import tsx scripts/backfill-origin.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.95",
