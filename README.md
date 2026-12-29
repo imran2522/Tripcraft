@@ -208,7 +208,7 @@ Changing the embedding model or dimension requires re-seeding and recreating the
 The fixed, small-sample grounding evaluation reports measured results in [docs/eval-results.md](docs/eval-results.md). Run `npm run eval` to populate the report and this summary:
 
 <!-- evaluation-summary:start -->
-Not run yet; there are no measured numbers to quote.
+Sample: 10/10 briefs attempted; success 9/10 (90.0%); failures schema/citation 0, quota 0, other 1; latency p50 10444 ms, p95 19069 ms; items with citations 68/68 (100.0%); average distinct sources/day 2.96; retrieval topic hit rate 10/10 (100.0%)
 <!-- evaluation-summary:end -->
 
 ## API endpoints
