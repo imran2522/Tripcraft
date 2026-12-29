@@ -203,6 +203,14 @@ In Atlas:
 
 Changing the embedding model or dimension requires re-seeding and recreating the index to match.
 
+## Evaluation
+
+The fixed, small-sample grounding evaluation reports measured results in [docs/eval-results.md](docs/eval-results.md). Run `npm run eval` to populate the report and this summary:
+
+<!-- evaluation-summary:start -->
+Not run yet; there are no measured numbers to quote.
+<!-- evaluation-summary:end -->
+
 ## API endpoints
 
 Sign in at `/api/auth/signin` before calling protected trip routes.

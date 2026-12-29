@@ -10,6 +10,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "seed": "node --conditions=react-server --import tsx scripts/seed.ts",
+    "eval": "node --conditions=react-server --import tsx scripts/eval-grounding.ts",
     "backfill-origin": "node --conditions=react-server --import tsx scripts/backfill-origin.ts"
   },
   "dependencies": {
