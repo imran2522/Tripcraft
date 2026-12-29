@@ -125,6 +125,7 @@ const tripsValidator = {
           },
         },
       },
+      expiresAt: { bsonType: "date" },
       createdAt: { bsonType: "date" },
       updatedAt: { bsonType: "date" },
     },
@@ -177,6 +178,7 @@ const itineraryDaysValidator = {
         },
       },
       notes: { bsonType: "string" },
+      expiresAt: { bsonType: "date" },
       createdAt: { bsonType: "date" },
       updatedAt: { bsonType: "date" },
     },
@@ -224,6 +226,12 @@ const indexDefinitions = [
     options: { unique: true, sparse: true },
   },
   {
+    collection: "trips",
+    name: "expiresAt_ttl",
+    key: { expiresAt: 1 },
+    options: { expireAfterSeconds: 0 },
+  },
+  {
     collection: "itineraryDays",
     name: "tripId_dayNumber_unique",
     key: { tripId: 1, dayNumber: 1 },
@@ -234,6 +242,12 @@ const indexDefinitions = [
     name: "ownerId",
     key: { ownerId: 1 },
     options: {},
+  },
+  {
+    collection: "itineraryDays",
+    name: "expiresAt_ttl",
+    key: { expiresAt: 1 },
+    options: { expireAfterSeconds: 0 },
   },
 ] as const;
 

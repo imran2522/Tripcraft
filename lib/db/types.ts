@@ -65,6 +65,7 @@ export interface Trip extends Document {
     content: string;
     createdAt: Date;
   }>;
+  expiresAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -88,6 +89,7 @@ export interface ItineraryDay extends Document {
   title: string;
   items: ItineraryDayItem[];
   notes?: string;
+  expiresAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }

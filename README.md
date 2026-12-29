@@ -38,7 +38,7 @@ Planned:
 
 2. **Itinerary generation**
 
-   An authenticated request sends a trip brief to `POST /api/trips/generate`. Gemini or Groq generates the itinerary, Zod validates the result, and TripCraft saves the trip and separate day documents under the signed-in user's ID. Repeating an unchanged brief returns the existing saved trip.
+   A request sends a trip brief to `POST /api/trips/generate`. Gemini or Groq generates the itinerary, Zod validates the result, and TripCraft saves the trip and separate day documents under the signed-in user's ID or a daily guest identity. Repeating an unchanged signed-in brief returns the existing saved trip.
 
 3. **Conversational editing**
 
@@ -48,6 +48,12 @@ Planned:
 
    Auth.js protects the trip pages and trip APIs with Google OAuth. Read-only itinerary pages are available at `/share/[slug]` for trips with sharing enabled in the database.
 
+## Guest demo, rate limiting and privacy
+
+Signed-out visitors can generate one demo itinerary per hashed IP per UTC day, with a global cap of 30 guest trips per UTC day. The guest key is an HMAC-SHA256 of the first `x-forwarded-for` IP and UTC date using `AUTH_SECRET`; the raw IP is not stored. Guest demos are limited to four days and two seeded cities, and their trip/day documents expire after seven days.
+
+MongoDB Atlas applies TTL deletion asynchronously. To verify it, open **Database → Browse Collections → trips** and **itineraryDays**, then check **Indexes** for `expiresAt_ttl` with `expireAfterSeconds: 0`. A guest document's `expiresAt` should be seven days after creation; after that timestamp, allow the TTL monitor time to run and confirm the trip and its day documents are removed.
+
 ## Features
 
 - Public trip planner form
@@ -56,7 +62,7 @@ Planned:
 - Streaming, day-level chat editing
 - Public share routes with itinerary metadata and owner-managed link controls
 - Idempotent trip generation for unchanged briefs
-- Three generated trips per user per UTC day
+- One guest demo per UTC day; three generated trips per signed-in user per UTC day
 - Twenty chat edits per user per UTC day
 - On-demand guide generation for a destination not in the seed data
 
@@ -213,7 +219,7 @@ Sample: 10/10 briefs attempted; success 9/10 (90.0%); failures schema/citation 0
 
 ## API endpoints
 
-Sign in at `/api/auth/signin` before calling protected trip routes.
+Sign in at `/api/auth/signin` before calling protected trip routes. Trip generation also supports the guest demo limits described above.
 
 Generate a trip:
 

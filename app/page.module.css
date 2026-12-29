@@ -886,11 +886,6 @@
   font-size: 9px;
 }
 
-.formFootnote span {
-  margin-right: 4px;
-  color: #cd9264;
-}
-
 .submitButton {
   display: flex;
   min-width: 157px;

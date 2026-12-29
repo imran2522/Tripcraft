@@ -35,6 +35,7 @@ export default function TripPlannerForm() {
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [needsSignIn, setNeedsSignIn] = useState(false);
+  const [hasExampleLink, setHasExampleLink] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   function addCity() {
@@ -64,6 +65,7 @@ export default function TripPlannerForm() {
     event.preventDefault();
     setError("");
     setNeedsSignIn(false);
+    setHasExampleLink(false);
     if (cities.length === 0) {
       setError("Add at least one destination to your trip.");
       return;
@@ -112,7 +114,14 @@ export default function TripPlannerForm() {
             ? payload.error
             : "We couldn't create your trip. Please try again.";
         setError(message);
-        setNeedsSignIn(response.status === 401);
+        setNeedsSignIn(
+          response.status === 401 ||
+            (isRecord(payload) && payload.signInUrl === "/api/auth/signin"),
+        );
+        setHasExampleLink(
+          isRecord(payload) &&
+            payload.exampleUrl === "/share/example-istanbul-3-days",
+        );
         return;
       }
 
@@ -123,7 +132,11 @@ export default function TripPlannerForm() {
         throw new Error("The trip planner returned an unexpected response.");
       }
 
-      router.push(`/trips/${payload.tripId}`);
+      router.push(
+        typeof payload.shareSlug === "string"
+          ? `/share/${encodeURIComponent(payload.shareSlug)}`
+          : `/trips/${payload.tripId}`,
+      );
     } catch (caughtError) {
       setError(
         caughtError instanceof Error
@@ -227,7 +240,7 @@ export default function TripPlannerForm() {
         </div>
 
         <div className={styles.submitRow}>
-          <span className={styles.formFootnote}><span aria-hidden="true">✦</span> Your trip, your pace. No cookie-cutter plans.</span>
+          <span className={styles.formFootnote}>No account needed for a quick demo (one per day). Sign in to save trips, edit with chat and plan any city.</span>
           <button className={styles.submitButton} type="submit" disabled={isSubmitting}>
             {isSubmitting ? "Dreaming up your trip…" : "Create my trip"}
             {!isSubmitting && <span aria-hidden="true">↗</span>}
@@ -244,6 +257,7 @@ export default function TripPlannerForm() {
       {error && (
         <div className={styles.errorMessage} role="alert">
           <span>{error}</span>
+          {hasExampleLink && <Link href="/share/example-istanbul-3-days">See the example itinerary <span aria-hidden="true">↗</span></Link>}
           {needsSignIn && <Link href="/api/auth/signin">Sign in to continue <span aria-hidden="true">↗</span></Link>}
         </div>
       )}

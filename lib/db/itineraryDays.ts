@@ -11,6 +11,7 @@ export interface ItineraryDayInput {
   title: string;
   items: ItineraryDayItem[];
   notes?: string;
+  expiresAt?: Date;
 }
 
 export async function saveItineraryDays(
@@ -52,6 +53,9 @@ export async function saveItineraryDays(
             items: day.items,
             updatedAt: now,
             ...(day.notes === undefined ? {} : { notes: day.notes }),
+            ...(day.expiresAt === undefined
+              ? {}
+              : { expiresAt: day.expiresAt }),
           },
           ...(day.notes === undefined ? { $unset: { notes: "" } } : {}),
           $setOnInsert: { _id: new ObjectId(), createdAt: now },

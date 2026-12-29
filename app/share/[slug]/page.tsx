@@ -101,6 +101,12 @@ export default async function SharedTripPage({
         </p>
       </section>
 
+      {trip.expiresAt && (
+        <aside className={styles.temporaryBanner}>
+          This demo trip is temporary. Sign in to save trips and edit them with chat.
+        </aside>
+      )}
+
       <section className={styles.itinerary} aria-label="Trip itinerary">
         {hasResolvedSources && <SourceNote />}
         {days.length === 0 ? (

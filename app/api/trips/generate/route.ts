@@ -1,4 +1,5 @@
 import { NoObjectGeneratedError, TypeValidationError } from "ai";
+import { createHmac, randomBytes } from "node:crypto";
 import { ObjectId } from "mongodb";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -7,8 +8,11 @@ import { auth } from "@/auth";
 import { AI_QUOTA_BUSY_MESSAGE, isRateLimitError } from "@/lib/ai/errors";
 import { saveItineraryDays } from "@/lib/db/itineraryDays";
 import {
+  countGuestTripsCreatedToday,
   countTripsCreatedToday,
   DAILY_TRIP_LIMIT,
+  GUEST_DAILY_TRIP_LIMIT,
+  GUEST_GLOBAL_DAILY_LIMIT,
 } from "@/lib/db/usage";
 import type { Trip } from "@/lib/db/types";
 import {
@@ -31,6 +35,8 @@ export const maxDuration = 60;
 const requestSchema = z.strictObject({
   brief: tripBriefSchema,
 });
+const EXAMPLE_ITINERARY_URL = "/share/example-istanbul-3-days";
+const SIGN_IN_URL = "/api/auth/signin";
 
 function isShortDestinationGuideError(error: unknown): boolean {
   const validationError = NoObjectGeneratedError.isInstance(error)
@@ -51,11 +57,41 @@ function isShortDestinationGuideError(error: unknown): boolean {
   );
 }
 
+function getGuestKey(request: Request, date: Date): string {
+  const secret = process.env.AUTH_SECRET;
+  if (!secret) {
+    throw new Error("AUTH_SECRET is required to identify guest requests.");
+  }
+
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  const clientIp = forwardedFor?.split(",")[0]?.trim() || "local";
+  const utcDate = date.toISOString().slice(0, 10);
+  return createHmac("sha256", secret)
+    .update(`${clientIp}:${utcDate}`)
+    .digest("hex");
+}
+
+function getCalendarDayCount(startDate: Date, endDate: Date): number {
+  return (
+    Math.floor(
+      (Date.UTC(
+        endDate.getUTCFullYear(),
+        endDate.getUTCMonth(),
+        endDate.getUTCDate(),
+      ) -
+        Date.UTC(
+          startDate.getUTCFullYear(),
+          startDate.getUTCMonth(),
+          startDate.getUTCDate(),
+        )) /
+        86_400_000,
+    ) + 1
+  );
+}
+
 export async function POST(request: Request): Promise<Response> {
   const sessionUser = (await auth())?.user;
-  if (!sessionUser?.id) {
-    return Response.json({ error: "Authentication required." }, { status: 401 });
-  }
+  const isGuest = !sessionUser?.id;
 
   let body: unknown;
   try {
@@ -81,45 +117,90 @@ export async function POST(request: Request): Promise<Response> {
 
   try {
     const brief = parsedRequest.data.brief;
-    const trips = await getTrips();
-    const existingTrip = await trips.findOne({
-      ownerId: sessionUser.id,
-      "brief.cities": brief.cities,
-      "brief.startDate": brief.startDate,
-      "brief.endDate": brief.endDate,
-      "brief.interests": brief.interests,
-      "brief.budget": brief.budget,
-      "brief.notes":
-        brief.notes === undefined ? { $exists: false } : brief.notes,
-    });
+    const now = new Date();
+    const ownerId = sessionUser?.id ?? `guest:${getGuestKey(request, now)}`;
+    let expiresAt: Date | undefined;
 
-    if (existingTrip) {
-      const savedDays = await (
-        await getItineraryDays()
-      )
-        .find({ tripId: existingTrip._id, ownerId: sessionUser.id })
-        .sort({ dayNumber: 1 })
-        .toArray();
-      if (savedDays.length === 0) {
-        throw new Error(
-          "The saved itinerary is incomplete and cannot be reused.",
+    if (isGuest) {
+      const dayCount = getCalendarDayCount(brief.startDate, brief.endDate);
+      if (dayCount > 4) {
+        return Response.json(
+          {
+            error: "Demo trips can include up to 4 calendar days. Sign in to plan longer trips.",
+            signInUrl: SIGN_IN_URL,
+          },
+          { status: 400 },
+        );
+      }
+      if (brief.cities.length > 2) {
+        return Response.json(
+          {
+            error: "Demo trips can include up to 2 cities. Sign in to plan any city.",
+            signInUrl: SIGN_IN_URL,
+          },
+          { status: 400 },
         );
       }
 
-      revalidatePath("/trips");
-      revalidatePath(`/trips/${existingTrip._id.toHexString()}`);
-      return Response.json(
-        { tripId: existingTrip._id.toHexString() },
-        { status: 200 },
-      );
-    }
+      const guestTripsToday = await countTripsCreatedToday(ownerId, now);
+      const allGuestTripsToday = await countGuestTripsCreatedToday(now);
+      if (
+        guestTripsToday >= GUEST_DAILY_TRIP_LIMIT ||
+        allGuestTripsToday >= GUEST_GLOBAL_DAILY_LIMIT
+      ) {
+        return Response.json(
+          {
+            error:
+              "Today’s demo itinerary limit has been reached. Try again tomorrow, or sign in to plan and save trips.",
+            exampleUrl: EXAMPLE_ITINERARY_URL,
+            signInUrl: SIGN_IN_URL,
+          },
+          { status: 429 },
+        );
+      }
 
-    const tripsCreatedToday = await countTripsCreatedToday(sessionUser.id);
-    if (tripsCreatedToday >= DAILY_TRIP_LIMIT) {
-      return Response.json(
-        { error: "Daily trip limit reached. Try again tomorrow." },
-        { status: 429 },
-      );
+      expiresAt = new Date(now.getTime() + 7 * 86_400_000);
+    } else {
+      const trips = await getTrips();
+      const existingTrip = await trips.findOne({
+        ownerId,
+        "brief.cities": brief.cities,
+        "brief.startDate": brief.startDate,
+        "brief.endDate": brief.endDate,
+        "brief.interests": brief.interests,
+        "brief.budget": brief.budget,
+        "brief.notes":
+          brief.notes === undefined ? { $exists: false } : brief.notes,
+      });
+
+      if (existingTrip) {
+        const savedDays = await (
+          await getItineraryDays()
+        )
+          .find({ tripId: existingTrip._id, ownerId })
+          .sort({ dayNumber: 1 })
+          .toArray();
+        if (savedDays.length === 0) {
+          throw new Error(
+            "The saved itinerary is incomplete and cannot be reused.",
+          );
+        }
+
+        revalidatePath("/trips");
+        revalidatePath(`/trips/${existingTrip._id.toHexString()}`);
+        return Response.json(
+          { tripId: existingTrip._id.toHexString() },
+          { status: 200 },
+        );
+      }
+
+      const tripsCreatedToday = await countTripsCreatedToday(ownerId, now);
+      if (tripsCreatedToday >= DAILY_TRIP_LIMIT) {
+        return Response.json(
+          { error: "Daily trip limit reached. Try again tomorrow." },
+          { status: 429 },
+        );
+      }
     }
 
     const citiesBySlug = new Map(
@@ -130,7 +211,7 @@ export async function POST(request: Request): Promise<Response> {
       await getDestinations()
     )
       .find({ slug: { $in: citySlugs } })
-      .project({ _id: 1, slug: 1 })
+      .project({ _id: 1, slug: 1, name: 1 })
       .toArray();
     const destinationIds = new Map(
       destinations.map(({ _id, slug }) => [slug, _id]),
@@ -138,11 +219,30 @@ export async function POST(request: Request): Promise<Response> {
     const unmatchedCities = [...citiesBySlug].filter(
       ([slug]) => !destinationIds.has(slug),
     );
+    if (isGuest && unmatchedCities.length > 0) {
+      const availableCities = await (
+        await getDestinations()
+      )
+        .find({})
+        .project({ _id: 0, name: 1 })
+        .sort({ name: 1 })
+        .toArray();
+      return Response.json(
+        {
+          error: `Demo trips are available for these cities: ${availableCities.map(({ name }) => name).join(", ")}. Sign in to unlock any city.`,
+          signInUrl: SIGN_IN_URL,
+        },
+        { status: 400 },
+      );
+    }
+
     const additionalGuideChunks: GuideContextChunk[] = [];
-    for (const [slug, city] of unmatchedCities) {
-      const guide = await getOrCreateDestinationGuide(city);
-      destinationIds.set(slug, guide.destination._id);
-      additionalGuideChunks.push(...guide.chunks);
+    if (!isGuest) {
+      for (const [slug, city] of unmatchedCities) {
+        const guide = await getOrCreateDestinationGuide(city);
+        destinationIds.set(slug, guide.destination._id);
+        additionalGuideChunks.push(...guide.chunks);
+      }
     }
 
     const days = await generateItinerary(brief, additionalGuideChunks);
@@ -155,10 +255,10 @@ export async function POST(request: Request): Promise<Response> {
       return destinationId;
     });
     const tripId = new ObjectId();
-    const now = new Date();
+    const shareSlug = isGuest ? randomBytes(9).toString("base64url") : undefined;
     const trip: Trip = {
       _id: tripId,
-      ownerId: sessionUser.id,
+      ownerId,
       title: `${brief.cities.join(", ")} trip`,
       brief,
       destinationIds: [
@@ -170,10 +270,14 @@ export async function POST(request: Request): Promise<Response> {
         ).values(),
       ],
       status: "generated",
-      share: { enabled: false },
+      share: {
+        enabled: isGuest,
+        ...(shareSlug === undefined ? {} : { slug: shareSlug }),
+      },
       chatHistory: [],
       createdAt: now,
       updatedAt: now,
+      ...(expiresAt === undefined ? {} : { expiresAt }),
     };
 
     const client = await clientPromise;
@@ -183,7 +287,7 @@ export async function POST(request: Request): Promise<Response> {
         await (await getTrips()).insertOne(trip, { session: dbSession });
         await saveItineraryDays(
           tripId,
-          sessionUser.id,
+          ownerId,
           days.map((day, index) => ({
             dayNumber: day.dayNumber,
             date: new Date(
@@ -196,6 +300,7 @@ export async function POST(request: Request): Promise<Response> {
             destinationId: dayDestinationIds[index],
             title: day.title,
             items: day.items,
+            ...(expiresAt === undefined ? {} : { expiresAt }),
           })),
           dbSession,
         );
@@ -206,7 +311,13 @@ export async function POST(request: Request): Promise<Response> {
 
     revalidatePath("/trips");
     revalidatePath(`/trips/${tripId.toHexString()}`);
-    return Response.json({ tripId: tripId.toHexString() }, { status: 201 });
+    return Response.json(
+      {
+        tripId: tripId.toHexString(),
+        ...(shareSlug === undefined ? {} : { shareSlug }),
+      },
+      { status: 201 },
+    );
   } catch (error) {
     console.error("Trip itinerary generation and save failed:", error);
     if (isRateLimitError(error)) {

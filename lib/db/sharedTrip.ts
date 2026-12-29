@@ -11,6 +11,10 @@ export const getSharedItinerary = cache(async (slug: string) => {
       "share.enabled": true,
       "share.slug": slug,
       status: "generated",
+      $or: [
+        { expiresAt: { $exists: false } },
+        { expiresAt: { $gt: new Date() } },
+      ],
     },
     {
       projection: {
@@ -19,6 +23,7 @@ export const getSharedItinerary = cache(async (slug: string) => {
         "brief.cities": 1,
         "brief.startDate": 1,
         "brief.endDate": 1,
+        expiresAt: 1,
       },
     },
   );

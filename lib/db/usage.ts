@@ -4,6 +4,8 @@ import { getTrips } from "@/lib/mongodb";
 
 export const DAILY_TRIP_LIMIT = 3;
 export const DAILY_CHAT_MESSAGE_LIMIT = 20;
+export const GUEST_DAILY_TRIP_LIMIT = 1;
+export const GUEST_GLOBAL_DAILY_LIMIT = 30;
 
 export function getUtcDayBounds(date: Date): { start: Date; end: Date } {
   const start = new Date(
@@ -22,6 +24,17 @@ export async function countTripsCreatedToday(
 
   return (await getTrips()).countDocuments({
     ownerId,
+    createdAt: { $gte: start, $lt: end },
+  });
+}
+
+export async function countGuestTripsCreatedToday(
+  date = new Date(),
+): Promise<number> {
+  const { start, end } = getUtcDayBounds(date);
+
+  return (await getTrips()).countDocuments({
+    ownerId: { $regex: /^guest:/ },
     createdAt: { $gte: start, $lt: end },
   });
 }
