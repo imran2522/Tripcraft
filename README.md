@@ -1,70 +1,85 @@
 # TripCraft
 
-TripCraft is an AI-assisted trip planner that turns a short travel brief into a day-by-day itinerary. It retrieves destination guide content from MongoDB Atlas, uses Gemini or optional Groq chat generation, and supports authenticated itinerary editing.
+TripCraft turns a travel brief into a source-grounded, editable itinerary using MongoDB Atlas Vector Search and structured AI output.
 
 Live site: https://tripcraft-new.vercel.app
+
+Try it in 60 seconds: [Open the example Istanbul itinerary](https://tripcraft-new.vercel.app/share/example-istanbul-3-days)
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/cloud/atlas)
 [![CI](https://github.com/imran2522/tripcraft/actions/workflows/ci.yml/badge.svg)](https://github.com/imran2522/tripcraft/actions/workflows/ci.yml)
 
-## Current status
+## Screenshots
 
-Implemented:
+Screenshot placeholders (not checked in yet):
 
-- Public landing page and trip-brief form
-- Google OAuth sign-in and protected trip APIs
-- MongoDB Atlas collections, validators, indexes, and seed data
-- Gemini chat generation through the Vercel AI SDK
-- Optional Groq text generation
-- Google embedding generation and Atlas Vector Search retrieval
-- Saved trips with an authenticated trip list and trip detail view
-- Day-level conversational itinerary editing
-- Public read-only share pages
-- Owner-managed public share links for generated trips
-- UTC daily usage limits
+- Home: `docs/screenshots/home.png`
+- Shared itinerary: `docs/screenshots/share.png`
+- Trip chat: `docs/screenshots/trip-chat.png`
 
-Planned:
+## What it does
 
-- Live travel, flight, hotel, and booking providers
-- Broader destination coverage
+- Builds day-by-day itineraries from a trip brief and destination guide passages.
+- Supports Google sign-in, saved trips, daily-level conversational edits, and read-only public share links.
+- Offers a limited guest demo, plus an example Istanbul itinerary that can be viewed without signing in.
+- Includes five seeded destinations and can draft a guide for an unseeded destination when a signed-in user requests it.
 
 ## How it works
 
-1. **Destination retrieval**
+### Trip generation
 
-   The seed script stores destination summaries and guide passages in MongoDB. Each guide passage can include a Google embedding. Atlas Vector Search retrieves relevant chunks for itinerary generation and day editing.
+```mermaid
+flowchart LR
+    Browser -->|POST /api/trips/generate| Route
+    Route --> Auth["Session authentication"]
+    Auth --> Limits["Daily and guest limits"]
+    Limits --> Embed["Embed trip query"]
+    Embed --> Search["Atlas Vector Search"]
+    Search --> Model["Gemini structured output (default; Groq optional)"]
+    Model --> Validate["Zod validation, including retrieved citation-ID check"]
+    Validate --> Save["MongoDB transaction: trip and day documents"]
+    Save --> Response
+```
 
-2. **Itinerary generation**
+The route also validates the trip brief before generation. Citations are checked to ensure each source chunk ID belongs to the chunks retrieved for that request; this does not independently prove that a cited passage factually supports its itinerary item.
 
-   A request sends a trip brief to `POST /api/trips/generate`. Gemini or Groq generates the itinerary, Zod validates the result, and TripCraft saves the trip and separate day documents under the signed-in user's ID or a daily guest identity. Repeating an unchanged signed-in brief returns the existing saved trip.
+### Day-level chat edit
 
-3. **Conversational editing**
+```mermaid
+flowchart LR
+    Browser -->|POST /api/trips/[id]/chat| Route
+    Route --> Check["Session, trip ownership, and daily chat limit"]
+    Check --> Embed["Embed edit query"]
+    Embed --> Search["Atlas Vector Search"]
+    Search --> Model["Structured day revision (Gemini by default; Groq optional)"]
+    Model --> Validate["Zod validation and retrieved citation-ID check"]
+    Validate --> Save["MongoDB transaction: update day and append chat history"]
+    Save --> Stream["Stream assistant reply and updated day to browser"]
+```
 
-   `POST /api/trips/[id]/chat` revises one day using a fresh guide retrieval. It validates the revised day, saves the day and both chat-history entries in a MongoDB transaction, and then streams the assistant response and day update.
+## Design decisions and trade-offs
 
-4. **Accounts and sharing**
+- **Citations are checked in code.** Each generated itinerary item must include source chunk IDs, and Zod checks that each ID is among the retrieved chunks. The check validates ID membership, not factual accuracy or whether the passage truly supports the claim.
+- **Guide passages use Atlas Vector Search.** Query text is embedded with Google's embedding API and searched against the `guideChunks.embedding` vector field using the `destination-guide-chunks` index, configured with `nestedRoot: "guideChunks"`. Results are then ranked by cosine similarity in the application.
+- **User-specific state stays server-side.** Daily usage limits are calculated from MongoDB trip and chat-history records; chat history is persisted with the trip rather than browser storage. Private trip and day operations are scoped to the session user's `ownerId`.
+- **Days are separate documents.** A trip stores its brief and chat history; each itinerary day is its own document. This supports targeted day edits instead of rewriting one growing trip document, with the related day and chat update saved transactionally.
+- **Guide provenance is explicit.** The `origin` field labels guides as `curated` or `ai-drafted`, so a reader can distinguish seeded editorial content from generated guides.
+- **Usage limits trade convenience for bounded usage.** Search returns at most ten guide chunks by default. Signed-in users can generate three trips and make twenty chat edits per UTC day. Guests can generate one trip per hashed IP per UTC day, subject to a global limit of thirty, with a maximum of four days and two seeded cities. Guest records expire after seven days. These application-level limits bound request volume and guest-record retention, but the repository does not specify service plans or guarantee a dollar cost; users may hit limits, and provider or database quotas can still affect availability.
 
-   Auth.js protects the trip pages and trip APIs with Google OAuth. Read-only itinerary pages are available at `/share/[slug]` for trips with sharing enabled in the database.
+## Security and privacy
 
-## Guest demo, rate limiting and privacy
+- Signed-in user IDs come from the server-side Auth.js session, not from request bodies or query parameters. Private trip and day reads or writes are scoped by `ownerId`; public share lookups intentionally use the share slug.
+- Guest demo identity is an HMAC-SHA256 of the first forwarded IP and UTC date, keyed with `AUTH_SECRET`. The raw IP is not saved as the guest owner ID. Guest trip and day records have a seven-day expiry.
+- A shared page exposes the trip title, cities, dates, itinerary days, and the guide passages cited by itinerary items. Its database projection does not include the owner's ID, trip notes, or chat history.
+- Signed-in owners can enable, disable, or regenerate a share link. Slugs are generated from cryptographically random bytes and have a unique sparse database index. Guest demo trips are shared by default so they can be viewed through their returned link.
 
-Signed-out visitors can generate one demo itinerary per hashed IP per UTC day, with a global cap of 30 guest trips per UTC day. The guest key is an HMAC-SHA256 of the first `x-forwarded-for` IP and UTC date using `AUTH_SECRET`; the raw IP is not stored. Guest demos are limited to four days and two seeded cities, and their trip/day documents expire after seven days.
+## What I would do next
 
-MongoDB Atlas applies TTL deletion asynchronously. To verify it, open **Database → Browse Collections → trips** and **itineraryDays**, then check **Indexes** for `expiresAt_ttl` with `expireAfterSeconds: 0`. A guest document's `expiresAt` should be seven days after creation; after that timestamp, allow the TTL monitor time to run and confirm the trip and its day documents are removed.
-
-## Features
-
-- Public trip planner form
-- Saved-trip collection at `/trips`
-- Owned trip detail view at `/trips/[id]`
-- Streaming, day-level chat editing
-- Public share routes with itinerary metadata and owner-managed link controls
-- Idempotent trip generation for unchanged briefs
-- One guest demo per UTC day; three generated trips per signed-in user per UTC day
-- Twenty chat edits per user per UTC day
-- On-demand guide generation for a destination not in the seed data
+- Add representative screenshots to `docs/screenshots/`.
+- Expand the curated destination guide set and the coverage of grounding evaluations.
+- Explore live travel data integrations while keeping current availability and pricing clearly distinguished from guide-based suggestions.
 
 ## Tech stack
 
@@ -76,7 +91,7 @@ MongoDB Atlas applies TTL deletion asynchronously. To verify it, open **Database
 | Styling | CSS modules and global CSS |
 | Database | MongoDB Atlas |
 | Search | Atlas Vector Search |
-| Text generation | Gemini with optional Groq fallback |
+| Text generation | Gemini by default; optional Groq for itinerary generation and day edits |
 | Embeddings | Google Gemini embeddings |
 | Auth | Auth.js with Google OAuth |
 
@@ -99,8 +114,7 @@ npm install
 cp .env.example .env.local
 ```
 
-Set the values in `.env.local` as described below.
-For local development, set `NEXT_PUBLIC_SITE_URL=http://localhost:3000`.
+Set the values in `.env.local` as described below. For local development, set `NEXT_PUBLIC_SITE_URL=http://localhost:3000`.
 
 ### Environment variables
 
@@ -109,14 +123,14 @@ For local development, set `NEXT_PUBLIC_SITE_URL=http://localhost:3000`.
 | `NEXT_PUBLIC_SITE_URL` | Public site URL used for metadata and link previews; use `http://localhost:3000` locally |
 | `MONGODB_URI` | MongoDB Atlas connection string; required by the app and seed script |
 | `MONGODB_DB` | Database name; defaults to `tripcraft` |
-| `GOOGLE_GENERATIVE_AI_API_KEY` | Google AI API key for Gemini chat and embeddings |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Google AI API key for Gemini text generation and embeddings |
 | `AI_CHAT_PROVIDER` | Text provider: `google` or `groq`; defaults to `google` |
-| `GEMINI_CHAT_MODEL` | Currently available Google chat model |
+| `GEMINI_CHAT_MODEL` | Google chat model |
 | `GROQ_API_KEY` | Groq API key when `AI_CHAT_PROVIDER=groq` |
 | `GROQ_CHAT_MODEL` | Groq chat model |
 | `EMBEDDING_MODEL` | Google embedding model; the example uses `gemini-embedding-2` |
 | `EMBEDDING_DIMENSIONS` | Output dimensions for the embedding model; the example uses `768` |
-| `AUTH_SECRET` | Random Auth.js secret |
+| `AUTH_SECRET` | Random Auth.js secret; also used to HMAC guest demo identities |
 | `AUTH_GOOGLE_ID` | Google OAuth client ID |
 | `AUTH_GOOGLE_SECRET` | Google OAuth client secret |
 
@@ -135,15 +149,13 @@ https://tripcraft-new.vercel.app/api/auth/callback/google
 
 If you use a different production domain, add its matching `https://<your-domain>/api/auth/callback/google` URI too. The OAuth credentials are separate from `GOOGLE_GENERATIVE_AI_API_KEY`.
 
-Gemini is the default for chat and embeddings. Groq can replace Gemini for text generation only:
+Gemini is the default for itinerary text generation, guide drafting, and embeddings. Groq can be selected for itinerary generation and day edits; guide drafting and embeddings still use Google:
 
 ```bash
 AI_CHAT_PROVIDER=groq
 GROQ_API_KEY=...
 GROQ_CHAT_MODEL=...
 ```
-
-Groq does not provide embeddings, so guide retrieval still requires Google embedding settings.
 
 ## Seed data
 
@@ -153,7 +165,7 @@ Run the seed script:
 npm run seed
 ```
 
-The script upserts five destinations—Istanbul, Cappadocia, Lisbon, Kyoto, and Cairo—with six guide chunks each, and seeds an example Istanbul trip. It is safe to rerun.
+The script upserts five destinations—Istanbul, Cappadocia, Lisbon, Kyoto, and Cairo—with curated guide passages, and seeds an example Istanbul trip. It is safe to rerun.
 
 Without `GOOGLE_GENERATIVE_AI_API_KEY`, guide text is stored without embeddings. Set the Google key and rerun the seed script to generate embeddings.
 
@@ -163,7 +175,7 @@ npm run seed -- --reset
 
 `--reset` drops the `destinations`, `trips`, and `itineraryDays` collections before recreating the seed data. It is destructive.
 
-Destination guides not present in MongoDB can be generated on demand with Gemini and saved for reuse. This requires `GEMINI_CHAT_MODEL`, `GOOGLE_GENERATIVE_AI_API_KEY`, `EMBEDDING_MODEL`, and `EMBEDDING_DIMENSIONS`. Generated guides are AI-created and should be checked for current venue details, prices, and schedules.
+For a destination not in MongoDB, a guide can be generated on demand with Gemini and saved for reuse. This requires `GEMINI_CHAT_MODEL`, `GOOGLE_GENERATIVE_AI_API_KEY`, `EMBEDDING_MODEL`, and `EMBEDDING_DIMENSIONS`. Generated guides are AI-created and should be checked for current venue details, prices, and schedules.
 
 ## Create the Atlas Vector Search index
 
@@ -219,7 +231,7 @@ Sample: 10/10 briefs attempted; success 9/10 (90.0%); failures schema/citation 0
 
 ## API endpoints
 
-Sign in at `/api/auth/signin` before calling protected trip routes. Trip generation also supports the guest demo limits described above.
+Trip generation accepts signed-in users and limited guest requests. Sign in at `/api/auth/signin` to use the protected chat and share-management routes.
 
 Generate a trip:
 
@@ -229,7 +241,7 @@ curl -X POST http://localhost:3000/api/trips/generate \
   -d '{"brief":{"cities":["Istanbul"],"startDate":"2027-05-10","endDate":"2027-05-12","interests":["food","history"],"budget":"mid","notes":"Keep the pace relaxed."}}'
 ```
 
-The route returns `tripId` and generated `days`. An unchanged brief returns the existing trip and does not call the AI provider.
+For a new trip, the route returns `tripId` and, for guest requests, `shareSlug`; the saved day documents are fetched separately. An unchanged signed-in brief reuses the saved trip and returns its `tripId` without calling the AI provider.
 
 Edit one day:
 
@@ -241,7 +253,7 @@ curl -X POST http://localhost:3000/api/trips/{tripId}/chat \
 
 The chat route verifies trip ownership and returns an AI SDK UI message stream. After saving succeeds, it streams the assistant reply and a `data-day-update` payload containing the updated day. Authentication, validation, ownership, and daily-limit failures retain JSON responses. Provider failures after streaming starts use UI-message error parts.
 
-Both protected routes allow 60 seconds for retrieval and model generation.
+Both generation and chat routes allow up to 60 seconds for retrieval and model generation.
 
 ## Run locally
 
@@ -261,7 +273,7 @@ For MongoDB Atlas, allow local and deployment network access and use a dedicated
 
 - Destination data is seeded or AI-generated rather than sourced from live travel APIs.
 - There is no booking flow, live pricing, or real-time availability.
-- Free-tier database or model limits can cause intermittent availability.
+- Provider rate limits and database availability can affect generation and retrieval.
 - AI-generated guide and itinerary content should be checked before travel.
 
 ## License
