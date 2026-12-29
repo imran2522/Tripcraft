@@ -18,13 +18,13 @@ async function main(): Promise<void> {
         interests: ["street food", "old mosques"],
         budget: "mid",
       },
-      5,
+      10,
     );
 
-    console.info('Top 5 guide chunks for "street food and old mosques in Istanbul":');
+    console.info('Top 10 guide chunks for "street food and old mosques in Istanbul":');
     for (const [index, chunk] of chunks.entries()) {
       console.info(
-        `\n${index + 1}. ${chunk.destination.name} — ${chunk.topic} (${chunk.id})`,
+        `\n${index + 1}. ${chunk.destination.name} — ${chunk.topic}${chunk.title ? ` · ${chunk.title}` : ""} (${chunk.id})`,
       );
       console.info(`   Score: ${chunk.score.toFixed(4)}`);
       console.info(`   ${chunk.text}`);

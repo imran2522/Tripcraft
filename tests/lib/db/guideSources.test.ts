@@ -51,4 +51,19 @@ describe("resolveGuideSourceDetails", () => {
       },
     ]);
   });
+
+  it("preserves a specific passage title", () => {
+    const result = resolveGuideSourceDetails(
+      {
+        "destination-a:shared-chunk": {
+          ...source,
+          title: "Breakfast and tea",
+        },
+      },
+      "destination-a",
+      ["shared-chunk"],
+    );
+
+    expect(result[0]?.title).toBe("Breakfast and tea");
+  });
 });

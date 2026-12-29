@@ -24,7 +24,7 @@ interface DestinationSeed {
     high: number;
     currency: string;
   };
-  chunks: Array<{ id: string; topic: string; text: string }>;
+  chunks: Array<{ id: string; topic: string; text: string; title?: string }>;
 }
 
 const destinations: DestinationSeed[] = [
@@ -69,6 +69,66 @@ const destinations: DestinationSeed[] = [
         topic: "planning",
         text: "Plan Istanbul days around a few connected stops rather than crossing the city repeatedly. Morning light works well for outdoor monuments, while a covered market or museum can fill the hottest part of an afternoon. Keep a flexible buffer for ferry waits, queues, and hills, and check weekly closures before choosing a museum day. Comfortable shoes with grip are useful on polished stone and steep lanes. In spring and autumn, evenings near the water can feel cooler than expected, so bring a light layer even after a warm afternoon.",
       },
+      {
+        id: "istanbul-sights-sultanahmet-morning-walk",
+        topic: "sights",
+        title: "Sultanahmet's morning walk",
+        text: "Sultanahmet is easier to appreciate on foot when the day begins with its outdoor monuments and open courtyards rather than a rush between interiors. Choose a short route that links the main squares, and pause to notice how Byzantine and Ottoman landmarks share the same urban landscape. Leave time for respectful visits to active religious sites, where clothing and photography rules may differ. The district has uneven paving and busy crossings, so plan a slow walk with breaks instead of treating each stop as a quick photograph.",
+      },
+      {
+        id: "istanbul-food-esnaf-lokantasi-lunch-counter",
+        topic: "food",
+        title: "Lunch at an esnaf lokantası",
+        text: "An esnaf lokantası is a practical setting for a relaxed midday meal, with home-style dishes displayed for diners to choose from. Look for soups, beans, vegetables, rice, and stews, then ask which options are freshly prepared if the selection is unfamiliar. Pointing politely can help when names are difficult to pronounce. These casual dining rooms are usually busiest around lunch, so be ready to decide without blocking the counter. A simple plate offers a useful contrast to restaurant meals focused on a single regional specialty.",
+      },
+      {
+        id: "istanbul-food-simit-and-tea-breakfast",
+        topic: "food",
+        title: "Simit and tea for breakfast",
+        text: "Simit with tea makes a quick Istanbul breakfast that fits naturally before a walk or ferry crossing. The sesame-crusted ring is often eaten plain or alongside cheese, olives, and sliced vegetables, while strong black tea is served in small tulip-shaped glasses. Take time to sit if you find a quiet tea garden, or keep breakfast simple while heading toward the waterfront. This is a light start rather than a full meal, so travelers planning a long morning walk may want to add fruit or another filling dish.",
+      },
+      {
+        id: "istanbul-food-seafood-away-from-galata-bridge",
+        topic: "food",
+        title: "Seafood away from Galata Bridge",
+        text: "For a seafood meal near the Golden Horn, compare the busy waterfront stalls with quieter streets a short walk away. Grilled fish, seasonal greens, and simple salads are common choices, but menus and preparations differ from one kitchen to another. Ask what fish is available and how it is served before ordering, especially if you prefer a lighter meal. The bridge area is a lively place to watch ferries and anglers, yet a nearby side street can make it easier to sit and eat without the constant movement of the waterfront.",
+      },
+      {
+        id: "istanbul-neighborhoods-karakoy-to-galata-on-foot",
+        topic: "neighborhoods",
+        title: "Walking from Karakoy to Galata",
+        text: "Karakoy's waterfront and workshop streets lead into the steep lanes climbing toward Galata. The walk is short on a map but demanding in places, with stairs, cobbles, and vehicle traffic shaping the route. Pause at a cafe or small square rather than trying to climb continuously, and look back toward the water as the view opens. The district shifts from working port activity to galleries and older residential streets, making it a rewarding route for noticing city layers. Supportive shoes help on the sloped and sometimes slick pavement.",
+      },
+      {
+        id: "istanbul-neighborhoods-kadikoy-market-streets",
+        topic: "neighborhoods",
+        title: "Kadikoy's market streets",
+        text: "Kadikoy's market quarter on the Asian side is a lively place to see everyday shopping alongside casual restaurants. Produce sellers, fish counters, bakeries, and small food shops cluster along walkable streets, while nearby lanes become calmer as you move away from the busiest stretch. Arrive with time to browse rather than treating the market as a single stop, and keep doorways clear as residents move through the area. A ferry crossing makes the neighborhood feel like a distinct outing, so avoid packing it between several distant European-side visits.",
+      },
+      {
+        id: "istanbul-neighborhoods-balat-and-fener-residential-lanes",
+        topic: "neighborhoods",
+        title: "Balat and Fener's residential lanes",
+        text: "Balat and Fener reward a slow walk through sloping streets, old apartment fronts, neighborhood shops, and quiet courtyards. Their colorful buildings are part of lived-in residential areas, not staged scenery, so keep voices low and avoid blocking entrances for photographs. Take the uphill sections gradually and leave room for local errands on narrow sidewalks. The district's layered religious and architectural history becomes clearer when you notice small details rather than searching for a single landmark. Ask before photographing residents, and do not enter private courtyards or doorways.",
+      },
+      {
+        id: "istanbul-transport-ferries-between-europe-and-asia",
+        topic: "transport",
+        title: "Ferries between Europe and Asia",
+        text: "Public ferries make the Bosphorus crossing part of the journey rather than simply a way to reach another district. A ride between European and Asian neighborhoods offers open-water views, changing city silhouettes, and a calmer break from road traffic. Check the destination carefully before boarding because different services connect different piers, and leave flexibility around the crossing rather than scheduling an immediate appointment on arrival. Ferries work especially well when a day pairs a waterfront neighborhood with another area on the opposite shore. Keep wind protection handy on open decks.",
+      },
+      {
+        id: "istanbul-etiquette-mosque-visit-customs",
+        topic: "etiquette",
+        title: "Customs at an active mosque",
+        text: "Visitors at an active mosque should follow posted guidance and the example of local worshippers. Dress modestly, cover shoulders and knees, and remove shoes where requested; some sites provide coverings, but bringing a light layer is useful. Keep voices low, avoid walking in front of people praying, and do not photograph worshippers without permission. Visiting areas may be separated from prayer spaces, and access can change around religious observances. A patient attitude helps when a space is busy or temporarily unavailable, and respectful conduct matters more than trying to see every interior.",
+      },
+      {
+        id: "istanbul-planning-hills-and-evening-layers",
+        topic: "planning",
+        title: "Hills and cool evening layers",
+        text: "Istanbul's hills can turn a short connection into a tiring walk, particularly between the waterfront and higher neighborhoods. Group stops by district and use transit for steep crossings when energy is low. Spring and autumn afternoons may feel mild while breezes near the Bosphorus make evenings noticeably cooler, so a light layer is useful even after a sunny day. Comfortable shoes with traction help on polished paving and steps. Leave open time for rests at a waterfront bench or tea garden instead of filling the day with back-to-back uphill routes.",
+      },
     ],
   },
   {
@@ -111,6 +171,54 @@ const destinations: DestinationSeed[] = [
         id: "cappadocia-planning",
         topic: "planning",
         text: "The plateau can be sunny in the daytime and surprisingly cold before dawn, so layers matter even in warmer months. Bring sturdy shoes, water, and sun protection for exposed trails; after rain, soft tuff paths may become slippery or muddy. Schedule a balloon flight on the first available morning of a longer stay so a weather cancellation leaves another chance. Allow time to rest between hikes because the altitude and dry air can feel tiring. Spring and autumn are comfortable seasons, but weather varies from day to day.",
+      },
+      {
+        id: "cappadocia-food-testi-kebab-as-a-slow-meal",
+        topic: "food",
+        title: "Testi kebab as a slow meal",
+        text: "Testi kebab is a regional stew cooked in a sealed clay pot and opened at the table in some local restaurants. Because the preparation takes time, it suits an unhurried evening meal better than a quick stop between excursions. Ask how it is made and whether it is prepared individually, since serving styles vary. The dish is often accompanied by bread, rice, or vegetables, and its presentation is part of the experience. Share it as a chance to slow down after a day outdoors rather than expecting every meal to be a theatrical specialty.",
+      },
+      {
+        id: "cappadocia-food-village-breads-and-breakfast",
+        topic: "food",
+        title: "Village breads and breakfast",
+        text: "A simple breakfast in Cappadocia often combines bread, cheese, olives, eggs, tomatoes, and tea, with regional variation from one household or cafe to another. In smaller villages, bakeries can be useful places to pick up bread before a walk, while a longer breakfast gives time to prepare for an early excursion. Ask about ingredients if you have dietary needs, since local breads and spreads may contain items that are not obvious. Carry a snack and water for trails, where food options can be far apart.",
+      },
+      {
+        id: "cappadocia-sights-reading-rock-cut-churches",
+        topic: "sights",
+        title: "Reading the rock-cut churches",
+        text: "The rock-cut churches around Goreme are more meaningful when viewed as carefully shaped community spaces rather than interchangeable caves. Notice the carved columns, painted surfaces, and small architectural details that reveal how people adapted volcanic stone for worship and shelter. A guide or a short orientation can help explain the imagery without rushing through the rooms. Follow barriers and photography rules, since decorated interiors are fragile and visitor movement can cause wear. Pair the visit with time outdoors to understand how the churches sit within the surrounding tuff landscape.",
+      },
+      {
+        id: "cappadocia-neighborhoods-avanos-river-town",
+        topic: "neighborhoods",
+        title: "Avanos as a river town",
+        text: "Avanos offers a different pace from the valley-oriented stays around Goreme, with daily life shaped by the Kizilirmak River and a long pottery tradition. Walk through the central streets, notice workshops, and allow time to see how local craft is practiced rather than treating studios as display rooms. The flatter town center can be a welcome change after steep valley paths. River crossings and views provide orientation, while cafes and ordinary shops make it easy to pause. Choose this area for a cultural outing, not as a substitute for trail access elsewhere.",
+      },
+      {
+        id: "cappadocia-transport-connecting-valleys-without-a-car",
+        topic: "transport",
+        title: "Connecting valleys without a car",
+        text: "Cappadocia's valleys are spread across a broad plateau, and trailheads do not always connect conveniently by public transport. A day can be easier when planned around one valley and a nearby town, with a prearranged ride or shared excursion for longer gaps. Confirm the pickup location with a local host and keep a map available offline in case mobile coverage is uneven. Avoid assuming that a trail exit will have a ride waiting. Carry water and tell someone your walking plan when exploring independently.",
+      },
+      {
+        id: "cappadocia-etiquette-protecting-fragile-tuff",
+        topic: "etiquette",
+        title: "Protecting fragile tuff formations",
+        text: "The soft volcanic tuff that shapes Cappadocia's valleys can be damaged by climbing, carving, or leaving marked trails. Stay on established paths where possible and do not enter a cave, courtyard, or rock-cut space that appears private or closed. Keep litter with you until you find a suitable bin, and avoid touching painted surfaces in historic interiors. Local residents still use many buildings and paths, so ask before taking photographs near homes or workshops. Treating the landscape gently helps preserve the formations for both visitors and the people who live nearby.",
+      },
+      {
+        id: "cappadocia-planning-cold-before-sunrise",
+        topic: "planning",
+        title: "Cold before sunrise",
+        text: "Dawn outings on the Anatolian plateau can feel cold even when afternoons are warm, because the air is dry and temperatures shift quickly. Wear layers that can be removed later, and keep hands and ears covered if you expect to spend time outside before sunrise. Balloon launches depend on wind and other safety conditions, so a planned flight may not go ahead. Build flexibility into a multi-day stay and choose a walk, museum, or relaxed breakfast as a backup. This approach makes an early start worthwhile without relying on one weather-dependent activity.",
+      },
+      {
+        id: "cappadocia-planning-valley-walks-after-rain",
+        topic: "planning",
+        title: "Valley walks after rain",
+        text: "Rain changes the feel of Cappadocia's valley trails, where soft tuff, fine dust, and narrow gullies can become slippery or muddy. Check conditions locally before setting out, choose shoes with grip, and avoid steep sections if the surface feels unstable. A shorter loop near a town can be a better choice than committing to a long route with limited exits. Carry water and sun cover on clear days, since exposed paths offer little shade. Leave time to clean footwear and rest after a walk rather than planning another distant excursion immediately.",
       },
     ],
   },
@@ -155,6 +263,54 @@ const destinations: DestinationSeed[] = [
         topic: "planning",
         text: "Lisbon's hills and hard pavement make supportive shoes more useful than a packed sightseeing checklist. Coastal breezes can cool evenings, while summer sun is strong on exposed viewpoints, so bring water and a light layer. Start uphill walks earlier in the day and use the flatter riverfront for an easier afternoon. If you plan a day trip, check train departure stations and return times carefully; different routes can leave from different parts of the city. Reserve popular restaurants when needed, but leave room for spontaneous neighborhood stops.",
       },
+      {
+        id: "lisbon-food-pastel-de-nata-with-coffee",
+        topic: "food",
+        title: "Pastel de nata with coffee",
+        text: "Pastel de nata, a small custard tart with a crisp pastry shell, is commonly enjoyed with coffee as a pause between walks. It can be a snack rather than a full breakfast, so pair it with something more substantial before a long day on Lisbon's hills. Bakeries across the city make their own versions, and the texture is best appreciated while the pastry is fresh. A light dusting of cinnamon is a familiar accompaniment. Choose a quieter moment away from the busiest viewpoint queues if you want to sit and enjoy it slowly.",
+      },
+      {
+        id: "lisbon-food-grilled-fish-lunch-habit",
+        topic: "food",
+        title: "Grilled fish at a neighborhood lunch",
+        text: "Grilled fish is a familiar choice at many Lisbon neighborhood restaurants, often served simply with potatoes, vegetables, or salad. At lunchtime, a short daily menu can make ordering straightforward, though side dishes and preparations vary. Ask what fish is available and whether it is served whole before choosing, especially if you prefer a smaller portion. A relaxed lunch away from the busiest tourist route offers a useful break from steep streets. Meals are often leisurely, so leave a buffer before any planned transit or timed visit.",
+      },
+      {
+        id: "lisbon-neighborhoods-alfama-at-a-walking-pace",
+        topic: "neighborhoods",
+        title: "Alfama at a walking pace",
+        text: "Alfama's narrow lanes, stairways, tiled facades, and small squares are best explored without a rigid route. The neighborhood rises above the river, so short distances can include steep climbs and uneven cobblestones. Walk quietly past homes, leave doorways open for residents, and pause at a viewpoint only when there is room to stop safely. The district's older street pattern rewards attention to details such as laundry, fountains, and corner shops. Wear shoes with grip and allow enough time to wander back down without rushing toward a tram.",
+      },
+      {
+        id: "lisbon-transport-hills-and-historic-trams",
+        topic: "transport",
+        title: "Hills and historic trams",
+        text: "Lisbon's historic trams climb steep streets that are difficult to cover on foot, but their small vehicles can become crowded and slow. Treat a tram ride as part of the city experience rather than a dependable connection to a fixed appointment. When a line is busy, walking downhill or using a nearby metro or elevator may be more comfortable. Keep bags close and let passengers exit before boarding. The route itself passes residential streets, so avoid leaning into windows or blocking the doorway while trying to take photographs.",
+      },
+      {
+        id: "lisbon-transport-metro-for-longer-crossings",
+        topic: "transport",
+        title: "Using the metro for longer crossings",
+        text: "The metro is useful for longer journeys across Lisbon, while buses, trams, and elevators handle different surface routes and hills. Check the route map against your actual starting point and destination, since the nearest station may still leave a steep walk. Leave extra time for transfers and choose a surface ride when the journey itself is part of the visit. With luggage, a direct car ride can be less tiring than changing lines, but traffic makes travel time variable. Keep your transit card or ticket accessible before entering a station.",
+      },
+      {
+        id: "lisbon-etiquette-quiet-in-narrow-residential-streets",
+        topic: "etiquette",
+        title: "Quiet in narrow residential streets",
+        text: "Lisbon's old residential lanes carry sound between closely spaced buildings, especially in the evening. Keep conversations and music quiet, do not linger in front of apartment entrances, and leave space for residents carrying groceries or moving through narrow passages. Avoid stopping in tram tracks or at the top of a stairway to take photographs. Many tiled facades belong to private homes, so admire them from the street without touching or entering a doorway. A considerate pace makes steep neighborhoods more pleasant for visitors and the people who live there.",
+      },
+      {
+        id: "lisbon-planning-sun-and-atlantic-breezes",
+        topic: "planning",
+        title: "Sun and Atlantic breezes",
+        text: "Lisbon's bright, exposed viewpoints can feel hot in summer, while an Atlantic breeze may make the riverfront noticeably cooler later in the day. Carry water and sun protection for uphill walks, and plan a shaded indoor break when the streets are hottest. A light layer is useful if you stay by the water into evening. In rainy periods, smooth stone paving can become slick, so shorten steep walks and choose shoes with reliable grip. These small adjustments let you enjoy outdoor stops without needing a tightly packed schedule.",
+      },
+      {
+        id: "lisbon-sights-viewpoints-by-neighborhood",
+        topic: "sights",
+        title: "Viewpoints by neighborhood",
+        text: "Lisbon's miradouros are scattered across hills, and each viewpoint feels different depending on its surrounding neighborhood and angle over the river or rooftops. Choose one or two that fit a walking route instead of climbing across town to collect them all. Early or late daylight softens the view, while midday sun can be intense on exposed terraces. Check that you are not blocking a narrow path when stopping for photographs, and take a moment to identify the streets below. Pair a lookout with nearby cafes or gardens for a less hurried visit.",
+      },
     ],
   },
   {
@@ -197,6 +353,54 @@ const destinations: DestinationSeed[] = [
         id: "kyoto-planning",
         topic: "planning",
         text: "Kyoto is easiest when grouped by area: spend one day east of the river, another near central markets, and a separate outing in the west if time allows. Summer humidity and winter cold can make outdoor walks tiring, so plan indoor breaks and check seasonal hours. A compact umbrella helps during rainy spells, and comfortable shoes are essential for temple grounds. Popular sites may require timed entry or have special schedules, especially around festivals. Keep some flexibility for a garden or cafe that catches your attention rather than filling every hour.",
+      },
+      {
+        id: "kyoto-food-tofu-and-seasonal-vegetables",
+        topic: "food",
+        title: "Tofu and seasonal vegetables",
+        text: "Kyoto cooking often highlights tofu, vegetables, pickles, and gentle broths, with ingredients changing as the seasons turn. A tofu-focused meal can range from a simple bowl to a more elaborate set of small dishes, so check the menu style before settling in. Vegetarian travelers should ask clearly about soup stock, since broth may contain fish even when a dish appears plant-based. Eating slowly suits the careful presentation of many local meals. This is a useful way to explore regional food without expecting every restaurant to serve the same specialty.",
+      },
+      {
+        id: "kyoto-food-noodle-shop-ordering",
+        topic: "food",
+        title: "Ordering at a noodle shop",
+        text: "Noodle shops make a convenient stop between Kyoto visits, with soba and udon appearing in many casual menus. Some small places use a ticket machine or a compact counter, while others take orders at the table; watch the entrance and follow the local routine. Decide before reaching the counter when the room is busy, and keep bags tucked away so others can pass. Hot broth is comforting after a cool or rainy walk, while chilled noodles can suit warmer weather. Ask about ingredients if you need to avoid particular foods.",
+      },
+      {
+        id: "kyoto-neighborhoods-higashiyama-side-streets",
+        topic: "neighborhoods",
+        title: "Higashiyama's side streets",
+        text: "Higashiyama's historic lanes are most enjoyable when visitors step away from the main flow and explore slowly without treating every doorway as a photo stop. The hillside district contains temples, small shops, and homes, with stone paths and stairs that can become crowded during popular seasons. Begin with a clear destination, then allow time for a quiet garden or craft shop encountered along the way. Keep voices low near residences and avoid entering private alleys. A morning or later-day stroll often feels calmer than the middle of a busy sightseeing period.",
+      },
+      {
+        id: "kyoto-transport-trains-before-buses",
+        topic: "transport",
+        title: "Trains before buses for long trips",
+        text: "Kyoto's buses reach many temples and neighborhoods, but traffic can make cross-city bus journeys slow during busy periods. For longer distances, compare train and subway routes first, then use a bus or walk for the final stretch. A station may not be close to the entrance you have in mind, so check the last part of the route before leaving. Keep a transit card ready and allow extra time when changing systems. Avoid boarding a full bus with large luggage, since many routes are designed for local daily travel.",
+      },
+      {
+        id: "kyoto-etiquette-shrine-and-temple-customs",
+        topic: "etiquette",
+        title: "Shrine and temple customs",
+        text: "Shrines and temples have different customs, and signs at each entrance explain what visitors should do. Follow instructions about purification, bowing, footwear, photography, and areas that are closed to the public. Keep voices low in halls and gardens, and never touch statues, offerings, or delicate landscape features. At a shrine, observe how others approach the worship area rather than assuming it works like a temple. If a ceremony is underway, stand back and avoid interrupting. Taking time to read signs is a simple way to show respect and understand the place.",
+      },
+      {
+        id: "kyoto-planning-rainy-season-walking",
+        topic: "planning",
+        title: "Planning walks in rainy weather",
+        text: "Rain can make Kyoto's stone paths, temple steps, and narrow lanes slippery, so adjust walking plans rather than trying to keep every stop. Carry a compact umbrella or light rain layer, and choose shoes with grip that are easy to remove when entering buildings. A covered market, museum, or cafe can provide a useful pause between outdoor visits. Wet weather also changes how gardens and moss-covered paths look, but visitors should stay on marked routes to avoid damaging them. Keep extra time for drying off and traveling between districts.",
+      },
+      {
+        id: "kyoto-sights-fushimi-inari-at-a-slower-pace",
+        topic: "sights",
+        title: "Fushimi Inari at a slower pace",
+        text: "Fushimi Inari's torii-lined paths climb into wooded hills, and the full route is longer and steeper than the entrance sequence suggests. Walk only as far as feels comfortable, pausing at quieter points rather than hurrying to a particular summit. Early starts can make the lower paths feel less crowded, while farther sections offer more space and a more forested atmosphere. Wear shoes suitable for uneven steps and bring water. Keep to the side when stopping for photos, and remember that the shrine remains an active place of worship.",
+      },
+      {
+        id: "kyoto-planning-early-start-temple-walks",
+        topic: "planning",
+        title: "Starting early for temple walks",
+        text: "Beginning a temple-area walk early can make narrow paths and outdoor grounds feel calmer before the busiest visitor period. Choose a compact group of nearby places and leave room for a garden pause instead of trying to cross Kyoto repeatedly. Morning air is often more comfortable for longer walks, while later hours can be reserved for indoor breaks or a meal. Check each site's current visitor guidance before planning around an interior visit. Comfortable shoes are important on stone steps, and a quiet pace helps you notice details without obstructing other visitors.",
       },
     ],
   },
@@ -241,12 +445,72 @@ const destinations: DestinationSeed[] = [
         topic: "planning",
         text: "Cairo's distances, traffic, and heat make a realistic itinerary more useful than a long checklist. Group nearby sites, begin outdoor visits early, and leave the hottest hours for lunch or an indoor museum. Carry water, sun cover, and a small amount of local cash, and use offline maps in case mobile data fails. Friday schedules and public holidays can affect opening times and traffic, so verify them shortly before travel. If visiting the pyramids, arrange a reputable guide or clear transport plan in advance and set expectations about the length of the visit.",
       },
+      {
+        id: "cairo-food-koshari-as-an-everyday-meal",
+        topic: "food",
+        title: "Koshari as an everyday meal",
+        text: "Koshari combines rice, lentils, pasta, chickpeas, tomato sauce, and crisp onions in a filling meal found throughout Cairo. Diners can usually adjust the amount of vinegar or hot sauce, so add condiments gradually if you are unsure of their strength. It is often served quickly and makes a practical lunch between visits, though portions can be substantial. Choose a busy counter with a steady flow of customers and ask how the toppings are arranged. The dish is a good introduction to everyday Egyptian comfort food rather than a formal restaurant experience.",
+      },
+      {
+        id: "cairo-food-ful-and-taameya-for-breakfast",
+        topic: "food",
+        title: "Ful and taameya for breakfast",
+        text: "Ful medames and taameya are familiar breakfast foods in Cairo, often served with bread, vegetables, and simple accompaniments. Ful is made from slow-cooked fava beans, while taameya is Egypt's herb-rich version of falafel, commonly prepared with fava beans rather than chickpeas. A small counter can be a lively place to start the day, so decide what you want before reaching the front if others are waiting. Ask about sauces and fillings if you have dietary needs, and drink bottled or treated water when uncertain about local water.",
+      },
+      {
+        id: "cairo-neighborhoods-zamalek-for-a-slower-pause",
+        topic: "neighborhoods",
+        title: "Zamalek for a slower pause",
+        text: "Zamalek sits on an island in the Nile and offers leafy streets, cultural venues, cafes, and a quieter pace than many central districts. It can be a comfortable place to pause between more intense sightseeing areas, but traffic at the bridges affects how long a crossing takes. Walk along accessible public streets and check whether a venue is open to visitors before planning around it. The neighborhood's cafes make a useful place to rest during the day, while its riverside position offers a different perspective on Cairo's scale and movement.",
+      },
+      {
+        id: "cairo-neighborhoods-coptic-cairo-focused-visit",
+        topic: "neighborhoods",
+        title: "A focused visit to Coptic Cairo",
+        text: "Coptic Cairo is a compact historic area where churches, museum spaces, and older lanes sit close together. It works best as a focused visit that leaves time to notice architectural details and understand the district's religious history, rather than as a quick stop between distant attractions. Dress respectfully, follow signs about photography, and remember that many places remain active sites of worship. Travel connections and access can vary, so check your route before setting out and leave room for security procedures or a quiet pause inside the area.",
+      },
+      {
+        id: "cairo-transport-using-the-metro-for-cross-city-trips",
+        topic: "transport",
+        title: "Using the metro for longer trips",
+        text: "Cairo's metro can be a useful option for longer journeys along its served corridors, especially when roads are congested. It does not reach every destination, so compare stations with your final stop and plan the last section by walking or another ride. Crowded trains require attention to belongings and space, and some cars may have designated sections for women. Check the route before boarding and allow time to navigate large stations. A car can be more direct for places away from the network, but road travel times vary widely.",
+      },
+      {
+        id: "cairo-etiquette-visiting-mosques-and-shrines",
+        topic: "etiquette",
+        title: "Visiting mosques and shrines",
+        text: "When visiting a mosque or shrine in Cairo, dress modestly and follow instructions about shoes, prayer areas, and photography. Some spaces are active religious settings rather than visitor attractions, so pause at the entrance and wait for guidance if access is unclear. Keep voices low, avoid photographing worshippers without permission, and do not interrupt prayer or religious study. A scarf or light layer can help meet clothing expectations. If a site is busy, step aside rather than pressing through, and accept that some areas may not be appropriate for visitors.",
+      },
+      {
+        id: "cairo-planning-outdoor-sights-before-the-heat",
+        topic: "planning",
+        title: "Outdoor sights before the heat",
+        text: "Cairo's outdoor archaeological sites offer little shade, so plan walking and open-air visits for the cooler part of the day when possible. Carry water, a hat, and sun protection, and schedule an indoor museum or a long meal during the hottest hours. Traffic can lengthen the journey to a site, so avoid connecting two distant outdoor visits too tightly. Comfortable shoes matter on sand, stone, and uneven ground. If the day feels especially hot or dusty, shorten the route and take a break rather than pushing through a packed schedule.",
+      },
+      {
+        id: "cairo-sights-giza-as-a-full-day-outing",
+        topic: "sights",
+        title: "Treating Giza as a full outing",
+        text: "The Giza pyramids and surrounding plateau deserve a dedicated outing, with time for the wide distances between viewpoints and the site's exposed terrain. Arrange a clear route and transport plan before leaving central Cairo, and bring water and sun cover. Sand and uneven ground can make walking slower than expected, so wear stable shoes and set a realistic pace. A guide can add historical context, but agree on the scope of the visit before starting. Keep the rest of the day flexible for travel back and a quiet meal afterward.",
+      },
     ],
   },
 ];
 
 function validateChunkLengths(destination: DestinationSeed): void {
+  const chunkIds = new Set<string>();
   for (const chunk of destination.chunks) {
+    if (chunkIds.has(chunk.id)) {
+      throw new Error(
+        `${chunk.id} is duplicated in ${destination.slug}'s guide chunks.`,
+      );
+    }
+    chunkIds.add(chunk.id);
+
+    if (chunk.title && chunk.title.length > 80) {
+      throw new Error(`${chunk.id} has a title longer than 80 characters.`);
+    }
+
     const wordCount = chunk.text.trim().split(/\s+/).length;
     if (wordCount < 50 || wordCount > 120) {
       throw new Error(
@@ -267,7 +531,11 @@ async function seedDestinations(
   const embeddings = shouldEmbed
     ? await embedDocuments(
         destinations.flatMap((destination) =>
-          destination.chunks.map(({ topic, text }) => ({ topic, text })),
+          destination.chunks.map(({ topic, text, title }) => ({
+            topic,
+            text,
+            ...(title === undefined ? {} : { title }),
+          })),
         ),
       )
     : undefined;
@@ -379,7 +647,7 @@ async function seedExampleTrip(
             "Start early, visit the major outdoor landmarks, and pause for a shaded courtyard break.",
           category: "sight",
           durationMinutes: 180,
-          sourceChunkIds: ["istanbul-sights"],
+          sourceChunkIds: ["istanbul-sights-sultanahmet-morning-walk"],
         },
         {
           time: "13:00",
@@ -388,7 +656,7 @@ async function seedExampleTrip(
             "Choose a fresh soup or vegetable dish from the daily counter and ask about portion prices.",
           category: "food",
           durationMinutes: 75,
-          sourceChunkIds: ["istanbul-food"],
+          sourceChunkIds: ["istanbul-food-esnaf-lokantasi-lunch-counter"],
         },
         {
           time: "17:30",
@@ -397,7 +665,7 @@ async function seedExampleTrip(
             "Allow extra time for the crossing and enjoy the changing waterfront views.",
           category: "activity",
           durationMinutes: 90,
-          sourceChunkIds: ["istanbul-transport", "istanbul-planning"],
+          sourceChunkIds: ["istanbul-transport-ferries-between-europe-and-asia"],
         },
       ],
     },
@@ -413,7 +681,7 @@ async function seedExampleTrip(
             "Follow the uphill lanes at a relaxed pace, stopping for views and small local shops.",
           category: "sight",
           durationMinutes: 150,
-          sourceChunkIds: ["istanbul-neighborhoods", "istanbul-sights"],
+          sourceChunkIds: ["istanbul-neighborhoods-karakoy-to-galata-on-foot"],
         },
         {
           time: "13:00",
@@ -422,7 +690,7 @@ async function seedExampleTrip(
             "Look beyond the busiest bridge-side stalls and check the menu price before ordering.",
           category: "food",
           durationMinutes: 75,
-          sourceChunkIds: ["istanbul-food"],
+          sourceChunkIds: ["istanbul-food-seafood-away-from-galata-bridge"],
         },
         {
           time: "16:30",
@@ -431,7 +699,10 @@ async function seedExampleTrip(
             "Use the ferry for the crossing and explore the Asian-side market at an easy pace.",
           category: "activity",
           durationMinutes: 150,
-          sourceChunkIds: ["istanbul-neighborhoods", "istanbul-transport"],
+          sourceChunkIds: [
+            "istanbul-neighborhoods-kadikoy-market-streets",
+            "istanbul-transport-ferries-between-europe-and-asia",
+          ],
         },
       ],
     },
@@ -447,16 +718,18 @@ async function seedExampleTrip(
             "Enjoy the historic streets respectfully, keeping residential doorways clear and asking before portraits.",
           category: "sight",
           durationMinutes: 150,
-          sourceChunkIds: ["istanbul-neighborhoods", "istanbul-etiquette"],
+          sourceChunkIds: [
+            "istanbul-neighborhoods-balat-and-fener-residential-lanes",
+          ],
         },
         {
           time: "12:30",
-          name: "Have tea and lunch nearby",
+          name: "Take a relaxed neighborhood lunch",
           description:
-            "Choose a small local cafe, take a break from the hills, and enjoy a relaxed meal.",
+            "Choose a fresh dish from a local counter and pause between the area's hills.",
           category: "food",
           durationMinutes: 90,
-          sourceChunkIds: ["istanbul-food", "istanbul-planning"],
+          sourceChunkIds: ["istanbul-food-esnaf-lokantasi-lunch-counter"],
         },
         {
           time: "16:00",
@@ -465,7 +738,7 @@ async function seedExampleTrip(
             "Keep the last afternoon flexible for transit, waterfront views, and packing before departure.",
           category: "transport",
           durationMinutes: 90,
-          sourceChunkIds: ["istanbul-transport", "istanbul-etiquette"],
+          sourceChunkIds: ["istanbul-transport-ferries-between-europe-and-asia"],
         },
       ],
     },

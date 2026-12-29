@@ -5,7 +5,7 @@ import { getDestinations } from "@/lib/mongodb";
 import { embedQuery } from "@/lib/ai/embed";
 
 const VECTOR_INDEX_NAME = "destination-guide-chunks";
-const DEFAULT_RESULT_LIMIT = 5;
+const DEFAULT_RESULT_LIMIT = 10;
 const MAX_RESULT_LIMIT = 100;
 type RetrievalBrief = Omit<Trip["brief"], "notes">;
 
@@ -20,6 +20,7 @@ export interface GuideContextChunk {
   id: string;
   topic: string;
   text: string;
+  title?: string;
   destination: {
     slug: string;
     name: string;
@@ -124,6 +125,7 @@ export async function retrieveGuideChunks(
         id: chunk.id,
         topic: chunk.topic,
         text: chunk.text,
+        ...(chunk.title === undefined ? {} : { title: chunk.title }),
         destination: {
           slug: destination.slug,
           name: destination.name,

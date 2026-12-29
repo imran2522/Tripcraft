@@ -71,10 +71,11 @@ const generatedGuideSchema = z
   });
 
 function toGuideContextChunks(destination: Destination): GuideContextChunk[] {
-  return destination.guideChunks.map(({ id, topic, text }) => ({
+  return destination.guideChunks.map(({ id, topic, text, title }) => ({
     id,
     topic,
     text,
+    ...(title === undefined ? {} : { title }),
     destination: {
       slug: destination.slug,
       name: destination.name,

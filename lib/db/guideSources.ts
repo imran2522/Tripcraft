@@ -15,7 +15,7 @@ type DestinationGuideProjection = {
   _id: ObjectId;
   name: string;
   origin?: DestinationOrigin;
-  guideChunks: Array<Pick<GuideChunk, "id" | "topic" | "text">>;
+  guideChunks: Array<Pick<GuideChunk, "id" | "topic" | "text" | "title">>;
 };
 
 function destinationIdString(destinationId: ObjectId | string): string {
@@ -55,6 +55,7 @@ export async function getGuideSources(
       "guideChunks.id": 1,
       "guideChunks.topic": 1,
       "guideChunks.text": 1,
+      "guideChunks.title": 1,
     })
     .toArray();
 
@@ -88,6 +89,7 @@ export function resolveGuideSourceDetails(
             topic: source.topic,
             text: source.text,
             destinationName: source.destinationName,
+            ...(source.title === undefined ? {} : { title: source.title }),
             ...(source.origin === undefined ? {} : { origin: source.origin }),
           },
         ]

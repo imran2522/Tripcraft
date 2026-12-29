@@ -49,6 +49,7 @@ const destinationsValidator = {
             id: { bsonType: "string" },
             text: { bsonType: "string" },
             topic: { bsonType: "string" },
+            title: { bsonType: "string", maxLength: 80 },
             embedding: {
               bsonType: "array",
               items: { bsonType: "number" },

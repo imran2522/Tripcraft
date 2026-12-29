@@ -78,11 +78,13 @@ async function requestEmbeddings<T>(request: () => Promise<T>): Promise<T> {
 }
 
 export async function embedDocuments(
-  items: { topic: string; text: string }[],
+  items: { topic: string; text: string; title?: string }[],
 ): Promise<number[][]> {
   const { model, dimensions } = getEmbeddingConfig();
-  const values = items.map(({ topic, text }) =>
-    model === "gemini-embedding-2" ? `title: ${topic} | text: ${text}` : text,
+  const values = items.map(({ topic, text, title }) =>
+    model === "gemini-embedding-2"
+      ? `title: ${title ?? topic} | text: ${text}`
+      : text,
   );
   const providerOptions = {
     google: {

@@ -53,8 +53,8 @@ export default function SourceChips({
         return (
           <details className={styles.source} key={`${source.topic}-${index}`}>
             <summary>
-              From the {source.destinationName} guide · {source.topic} ·{" "}
-              {originLabel}
+              From the {source.destinationName} guide · {source.topic}
+              {source.title ? ` · ${source.title}` : ""} · {originLabel}
             </summary>
             <p>{source.text}</p>
           </details>
