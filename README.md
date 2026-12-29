@@ -123,7 +123,7 @@ In Google Cloud Console, open **APIs & Services → Credentials**, edit the OAut
 
 ```text
 http://localhost:3000/api/auth/callback/google
-https://tripcraft.vercel.app/api/auth/callback/google
+https://tripcraft-new.vercel.app/api/auth/callback/google
 ```
 
 If you use a different production domain, add its matching `https://<your-domain>/api/auth/callback/google` URI too. The OAuth credentials are separate from `GOOGLE_GENERATIVE_AI_API_KEY`.

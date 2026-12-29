@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { GuideSourceDetails, ItineraryDayItem } from "@/lib/db/types";
+import { SITE_NAME } from "@/lib/site";
 import SourceChips, {
   CategoryLabel,
   SourceNote,
@@ -323,7 +324,7 @@ export default function TripChatPanel({
         <div className={styles.messages} aria-live="polite">
           {messages.map((message, index) => (
             <div className={styles.message} key={`${message.role}-${index}`}>
-              <strong>{message.role === "user" ? "You" : "TripCraft"}: </strong>
+              <strong>{message.role === "user" ? "You" : SITE_NAME}: </strong>
               {message.content}
             </div>
           ))}
@@ -370,7 +371,7 @@ export default function TripChatPanel({
           </button>
           {isSending && (
             <span className={styles.aiStatus} role="status" aria-live="polite">
-              TripCraft is updating this day…
+              {SITE_NAME} is updating this day…
             </span>
           )}
         </form>

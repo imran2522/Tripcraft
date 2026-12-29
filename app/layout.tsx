@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Playfair_Display } from "next/font/google";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
+import { SITE_NAME } from "@/lib/site";
 import "./globals.css";
 
 const sans = Geist({
@@ -22,19 +23,19 @@ export const metadata: Metadata = {
         : "https://tripcraft-new.vercel.app"),
   ),
   title: {
-    default: "TripCraft",
-    template: "%s | TripCraft",
+    default: SITE_NAME,
+    template: `%s | ${SITE_NAME}`,
   },
   description: "AI-powered trip planning for discovering and refining itineraries.",
   openGraph: {
-    siteName: "Tripcraft",
-    title: "TripCraft",
+    siteName: SITE_NAME,
+    title: SITE_NAME,
     description: "AI-powered trip planning for discovering and refining itineraries.",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "TripCraft",
+    title: SITE_NAME,
     description: "AI-powered trip planning for discovering and refining itineraries.",
   },
 };

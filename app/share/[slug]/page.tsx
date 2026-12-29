@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { formatDate } from "@/lib/format";
 import { resolveGuideSourceDetails } from "@/lib/db/guideSources";
 import { getSharedItinerary } from "@/lib/db/sharedTrip";
+import { SITE_NAME } from "@/lib/site";
 import SourceChips, {
   CategoryLabel,
   SourceNote,
@@ -31,7 +32,7 @@ export async function generateMetadata({
   if (!shared) {
     return {
       title: "Itinerary not found",
-      description: "This shared TripCraft itinerary is unavailable.",
+      description: `This shared ${SITE_NAME} itinerary is unavailable.`,
     };
   }
 

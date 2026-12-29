@@ -2,14 +2,15 @@ import Link from "next/link";
 import {
   GITHUB_PROFILE_URL,
   LINKEDIN_PROFILE_URL,
+  SITE_NAME,
 } from "@/lib/site";
 import styles from "./site-footer.module.css";
 
 export default function SiteFooter() {
   return (
     <footer className={styles.footer}>
-      <Link className={styles.brand} href="/" aria-label="Tripcraft home">
-        Tripcraft
+      <Link className={styles.brand} href="/" aria-label={`${SITE_NAME} home`}>
+        {SITE_NAME}
       </Link>
       <span>Made for the way you want to wander.</span>
       <div className={styles.credit}>

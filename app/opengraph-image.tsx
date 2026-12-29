@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
+import { SITE_NAME } from "@/lib/site";
 
-export const alt = "TripCraft - AI-powered trip planning";
+export const alt = `${SITE_NAME} - AI-powered trip planning`;
 export const size = {
   width: 1200,
   height: 630,
@@ -32,7 +33,7 @@ export default function OpenGraphImage() {
             textTransform: "uppercase",
           }}
         >
-          Tripcraft
+          {SITE_NAME}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div

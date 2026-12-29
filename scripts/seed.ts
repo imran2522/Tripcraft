@@ -8,6 +8,7 @@ import type {
   ItineraryDayItem,
   Trip,
 } from "@/lib/db/types";
+import { SITE_NAME } from "@/lib/site";
 
 interface DestinationSeed {
   slug: string;
@@ -534,7 +535,7 @@ async function main(): Promise<void> {
     const destinationIds = await seedDestinations(db, shouldEmbed);
     const itineraryDaysSeeded = await seedExampleTrip(db, destinationIds);
 
-    console.info("TripCraft seed complete.");
+    console.info(`${SITE_NAME} seed complete.`);
     console.info(
       `Collections created: ${setupSummary.collectionsCreated.join(", ") || "none (already existed)"}`,
     );

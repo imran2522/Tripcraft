@@ -305,11 +305,15 @@
   border-bottom: 1px solid #f0f0ea;
 }
 
-.dayNumber {
-  flex: 0 0 24px;
+.previewTime {
+  flex: 0 0 38px;
   color: #c17a51;
-  font-family: var(--font-serif);
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
+}
+
+.previewTime span {
+  font-size: 8px;
 }
 
 .previewDay strong {

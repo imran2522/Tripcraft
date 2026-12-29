@@ -1,8 +1,9 @@
 import { ImageResponse } from "next/og";
 import { connection } from "next/server";
 import { getSharedItinerary } from "@/lib/db/sharedTrip";
+import { SITE_NAME } from "@/lib/site";
 
-export const alt = "A TripCraft shared itinerary";
+export const alt = `A ${SITE_NAME} shared itinerary`;
 export const size = {
   width: 1200,
   height: 630,
@@ -20,7 +21,9 @@ export default async function OpenGraphImage({
   const { slug } = await params;
   const shared = await getSharedItinerary(slug);
   const title = shared?.trip.title ?? "A trip worth looking forward to";
-  const cities = shared?.trip.brief.cities.join(" · ") ?? "Plan your next adventure with Tripcraft";
+  const cities =
+    shared?.trip.brief.cities.join(" · ") ??
+    `Plan your next adventure with ${SITE_NAME}`;
   const days = shared?.days.length;
 
   return new ImageResponse(
@@ -54,7 +57,7 @@ export default async function OpenGraphImage({
               textTransform: "uppercase",
             }}
           >
-            Tripcraft
+            {SITE_NAME}
           </div>
           {days !== undefined && (
             <div

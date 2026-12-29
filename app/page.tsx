@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import TripPlannerForm from "@/components/TripPlannerForm";
 import { getSharedItinerary } from "@/lib/db/sharedTrip";
+import { SITE_NAME } from "@/lib/site";
 import styles from "./page.module.css";
 
 const exampleSlug = "example-istanbul-3-days";
@@ -11,15 +12,19 @@ async function ExampleItineraryPreview() {
   "use cache";
   cacheLife("max");
 
-  const shared = await getSharedItinerary(exampleSlug);
+  let shared: Awaited<ReturnType<typeof getSharedItinerary>>;
+  try {
+    shared = await getSharedItinerary(exampleSlug);
+  } catch {
+    return null;
+  }
+
   if (!shared) {
     return null;
   }
 
   const activities = shared.days
-    .flatMap((day) =>
-      day.items.map((item) => ({ dayNumber: day.dayNumber, item })),
-    )
+    .flatMap((day) => day.items)
     .slice(0, 3);
   const cities = shared.trip.brief.cities;
 
@@ -38,13 +43,13 @@ async function ExampleItineraryPreview() {
           <h2>{shared.trip.title}</h2>
           <p>{cities.join(" · ")}</p>
           <div className={styles.previewDivider} />
-          {activities.map(({ dayNumber, item }, index) => (
+          {activities.map((item, index) => (
             <div
               className={styles.previewDay}
-              key={`${dayNumber}-${item.name}-${index}`}
+              key={`${item.name}-${index}`}
             >
-              <span className={styles.dayNumber}>
-                {String(dayNumber).padStart(2, "0")}
+              <span className={styles.previewTime}>
+                {item.time || <span aria-hidden="true">•</span>}
               </span>
               <strong>{item.name}</strong>
             </div>
@@ -105,12 +110,12 @@ export default function Home() {
           <span className={styles.sectionKicker}>A LITTLE OF THE MAGIC</span>
           <h2 id="under-the-hood-title">Under the hood</h2>
           <p>
-            Tripcraft finds relevant destination-guide passages with Atlas
+            {SITE_NAME} finds relevant destination-guide passages with Atlas
             Vector Search, then uses the configured model (Gemini by default)
             through the Vercel AI SDK to draft a structured day-by-day
             itinerary. Each activity must cite a retrieved passage, and those
             citations are checked against the passages retrieved for the trip.
-            When a city has no guide in the database yet, Tripcraft creates and
+            When a city has no guide in the database yet, {SITE_NAME} creates and
             stores one on demand.
           </p>
         </div>

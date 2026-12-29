@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { auth } from "@/auth";
+import { SITE_NAME } from "@/lib/site";
 import MobileMenu from "./MobileMenu";
 import styles from "./site-header.module.css";
 
@@ -49,7 +50,7 @@ export default function SiteHeader() {
   return (
     <header className={styles.header}>
       <MobileMenu />
-      <Link className={styles.brand} href="/" aria-label="Tripcraft home">
+      <Link className={styles.brand} href="/" aria-label={`${SITE_NAME} home`}>
         <span className={styles.brandMark} aria-hidden="true">
           <svg viewBox="0 0 184 190" fill="none">
             <defs>
@@ -66,7 +67,7 @@ export default function SiteHeader() {
             <path d="m145 12 6 15 15 6-15 6-6 15-6-15-15-6 15-6z" fill="#F5AD24" />
           </svg>
         </span>
-        <span>Tripcraft</span>
+        <span>{SITE_NAME}</span>
       </Link>
       <nav className={styles.nav} aria-label="Main navigation">
         <Link href="/#how-it-works">How it works</Link>
