@@ -22,11 +22,11 @@ Implemented:
 - Saved trips with an authenticated trip list and trip detail view
 - Day-level conversational itinerary editing
 - Public read-only share pages
+- Owner-managed public share links for generated trips
 - UTC daily usage limits
 
 Planned:
 
-- Share-link management controls in the user interface
 - Live travel, flight, hotel, and booking providers
 - Broader destination coverage
 
@@ -54,7 +54,7 @@ Planned:
 - Saved-trip collection at `/trips`
 - Owned trip detail view at `/trips/[id]`
 - Streaming, day-level chat editing
-- Public share routes with itinerary metadata
+- Public share routes with itinerary metadata and owner-managed link controls
 - Idempotent trip generation for unchanged briefs
 - Three generated trips per user per UTC day
 - Twenty chat edits per user per UTC day
@@ -253,7 +253,6 @@ For MongoDB Atlas, allow local and deployment network access and use a dedicated
 
 ## Limitations
 
-- A user-facing share-link toggle is not implemented yet.
 - Destination data is seeded or AI-generated rather than sourced from live travel APIs.
 - There is no booking flow, live pricing, or real-time availability.
 - Free-tier database or model limits can cause intermittent availability.

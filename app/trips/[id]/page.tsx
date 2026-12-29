@@ -2,6 +2,7 @@ import { ObjectId } from "mongodb";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { auth } from "@/auth";
+import ShareControl from "@/components/ShareControl";
 import TripChatPanel, { type TripChatDay } from "@/components/TripChatPanel";
 import { getGuideSources, resolveGuideSourceDetails } from "@/lib/db/guideSources";
 import { formatDate, getTripDayCount } from "@/lib/format";
@@ -76,6 +77,18 @@ export default async function TripDetailPage({
             {formatDate(trip.brief.startDate)} – {formatDate(trip.brief.endDate)}
           </p>
         </div>
+        {trip.status === "generated" && (
+          <ShareControl
+            tripId={tripId.toHexString()}
+            share={trip.share}
+            siteUrl={
+              process.env.NEXT_PUBLIC_SITE_URL ??
+              (process.env.NODE_ENV === "development"
+                ? "http://localhost:3000"
+                : "https://tripcraft-new.vercel.app")
+            }
+          />
+        )}
         <TripChatPanel
           tripId={tripId.toHexString()}
           initialDays={days}

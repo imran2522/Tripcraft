@@ -27,12 +27,17 @@ export async function generateMetadata({
 }: SharedPageProps): Promise<Metadata> {
   await connection();
   const { slug } = await params;
+  const robots =
+    slug === "example-istanbul-3-days"
+      ? undefined
+      : { index: false, follow: false };
   const shared = await getSharedItinerary(slug);
 
   if (!shared) {
     return {
       title: "Itinerary not found",
       description: `This shared ${SITE_NAME} itinerary is unavailable.`,
+      ...(robots ? { robots } : {}),
     };
   }
 
@@ -44,6 +49,7 @@ export async function generateMetadata({
   return {
     title: shared.trip.title,
     description,
+    ...(robots ? { robots } : {}),
     openGraph: {
       title: shared.trip.title,
       description,

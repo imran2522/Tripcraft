@@ -1,0 +1,95 @@
+.control {
+  min-width: 0;
+  border: 1px solid #e8e7dd;
+  border-radius: 10px;
+  background: #fcfbf7;
+  padding: 18px 20px;
+}
+
+.control h2 {
+  margin: 0 0 14px;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #193c39;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.toggle input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
+  accent-color: #246a5d;
+}
+
+.toggle input:focus-visible,
+.button:focus-visible,
+.link:focus-visible {
+  outline: 2px solid #246a5d;
+  outline-offset: 3px;
+}
+
+.linkActions {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.link {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #246a5d;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.button {
+  border: 1px solid #dfe5dc;
+  border-radius: 999px;
+  background: white;
+  color: #193c39;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.notice {
+  margin: 16px 0 0;
+  color: #596a61;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.status {
+  min-height: 1.4em;
+  margin: 8px 0 0;
+  color: #8f512f;
+  font-size: 11px;
+}
+
+@media (max-width: 620px) {
+  .control {
+    padding: 16px;
+  }
+}
