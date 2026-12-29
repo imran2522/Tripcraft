@@ -7,7 +7,10 @@ import { embedDocuments, getEmbeddingConfig } from "@/lib/ai/embed";
 import { geminiChatModel } from "@/lib/ai/provider";
 import type { Destination, GuideChunk } from "@/lib/db/types";
 import { getDestinations } from "@/lib/mongodb";
+import { citySlug } from "@/lib/rag/citySlug";
 import type { GuideContextChunk } from "@/lib/rag/retrieve";
+
+export { citySlug };
 
 const guideTopics = [
   "food",
@@ -66,15 +69,6 @@ const generatedGuideSchema = z
       }
     });
   });
-
-export function citySlug(city: string): string {
-  return city
-    .normalize("NFKC")
-    .toLowerCase()
-    .trim()
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
-    .replace(/^-|-$/g, "");
-}
 
 function toGuideContextChunks(destination: Destination): GuideContextChunk[] {
   return destination.guideChunks.map(({ id, topic, text }) => ({

@@ -23,57 +23,10 @@ import {
 } from "@/lib/rag/destinationGuides";
 import { generateItinerary } from "@/lib/rag/generateItinerary";
 import type { GuideContextChunk } from "@/lib/rag/retrieve";
+import { tripBriefSchema } from "@/lib/validation/tripBrief";
 
 // Retrieval and model generation both run inside this request.
 export const maxDuration = 60;
-
-const dateSchema = z
-  .union([z.iso.datetime({ offset: true }), z.iso.date()])
-  .transform((value) => new Date(value));
-
-const tripBriefSchema = z
-  .strictObject({
-    cities: z
-      .array(
-        z
-          .string()
-          .trim()
-          .min(1)
-          .max(100)
-          .refine((city) => citySlug(city).length > 0),
-      )
-      .min(1)
-      .max(20),
-    startDate: dateSchema,
-    endDate: dateSchema,
-    interests: z.array(z.string().trim().min(1)).max(20),
-    budget: z.enum(["low", "mid", "high"]),
-    notes: z.string().max(4000).optional(),
-  })
-  .refine((brief) => brief.endDate > brief.startDate, {
-    message: "endDate must be after startDate.",
-    path: ["endDate"],
-  })
-  .refine(
-    (brief) =>
-      Math.floor(
-        (Date.UTC(
-          brief.endDate.getUTCFullYear(),
-          brief.endDate.getUTCMonth(),
-          brief.endDate.getUTCDate(),
-        ) -
-          Date.UTC(
-            brief.startDate.getUTCFullYear(),
-            brief.startDate.getUTCMonth(),
-            brief.startDate.getUTCDate(),
-          )) /
-          86_400_000,
-      ) < 31,
-    {
-      message: "A trip cannot exceed 31 calendar days.",
-      path: ["endDate"],
-    },
-  );
 
 const requestSchema = z.strictObject({
   brief: tripBriefSchema,

@@ -1,5 +1,4 @@
 import { generateText, Output } from "ai";
-import { z } from "zod";
 import "server-only";
 
 import { chatModel } from "@/lib/ai/provider";
@@ -8,7 +7,7 @@ import {
   retrieveGuideChunks,
   type GuideContextChunk,
 } from "@/lib/rag/retrieve";
-import { itineraryDayItemSchema } from "@/lib/rag/schemas";
+import { createItineraryOutputSchema } from "@/lib/rag/schemas";
 
 export interface GeneratedItineraryDay {
   dayNumber: number;
@@ -51,28 +50,13 @@ export async function generateItinerary(
     throw new Error("Trip dates must span between 1 and 31 calendar days.");
   }
 
+  const itineraryOutputSchema = createItineraryOutputSchema({
+    cities: brief.cities,
+    dayCount,
+    retrievedChunkIds,
+  });
   const outputSchema = Output.array({
-    element: z.strictObject({
-      dayNumber: z.number().int().min(1).max(dayCount),
-      city: z.string().refine((city) => brief.cities.includes(city), {
-        message: "City must be one of the requested trip cities.",
-      }),
-      title: z.string().min(1),
-      items: z
-        .array(
-          itineraryDayItemSchema.extend({
-            sourceChunkIds: z
-              .array(
-                z.string().refine((id) => retrievedChunkIds.has(id), {
-                  message:
-                    "Source chunk ID must refer to a retrieved guide chunk.",
-                }),
-              )
-              .min(1),
-          }),
-        )
-        .min(1),
-    }),
+    element: itineraryOutputSchema.element,
   });
   const formattedBrief = {
     ...retrievalBrief,

@@ -2,11 +2,13 @@
   "name": "tripcraft",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "vitest run",
     "seed": "node --conditions=react-server --import tsx scripts/seed.ts",
     "backfill-origin": "node --conditions=react-server --import tsx scripts/backfill-origin.ts"
   },
@@ -31,6 +33,7 @@
     "eslint-config-next": "16.4.3",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.7"
   }
 }

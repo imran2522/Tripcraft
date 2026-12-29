@@ -7,6 +7,7 @@ Live site: https://tripcraft-new.vercel.app
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/cloud/atlas)
+[![CI](https://github.com/imran2522/tripcraft/actions/workflows/ci.yml/badge.svg)](https://github.com/imran2522/tripcraft/actions/workflows/ci.yml)
 
 ## Current status
 
@@ -252,4 +253,4 @@ For MongoDB Atlas, allow local and deployment network access and use a dedicated
 
 ## License
 
-No license has been added yet. Add a standard license file before public distribution.
+TripCraft is licensed under the [MIT License](LICENSE).

@@ -5,7 +5,7 @@ import { getTrips } from "@/lib/mongodb";
 export const DAILY_TRIP_LIMIT = 3;
 export const DAILY_CHAT_MESSAGE_LIMIT = 20;
 
-function getUtcDayBounds(date: Date): { start: Date; end: Date } {
+export function getUtcDayBounds(date: Date): { start: Date; end: Date } {
   const start = new Date(
     Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
   );
