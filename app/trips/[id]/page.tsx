@@ -17,10 +17,12 @@ export default async function TripDetailPage({
   params: Promise<{ id: string }>;
 }) {
   await connection();
-  const sessionUser = (await auth())?.user;
-  if (!sessionUser?.id) redirect("/api/auth/signin");
-
   const { id } = await params;
+  const sessionUser = (await auth())?.user;
+  if (!sessionUser?.id) {
+    redirect(`/signin?callbackUrl=${encodeURIComponent(`/trips/${id}`)}`);
+  }
+
   if (!ObjectId.isValid(id)) notFound();
 
   const tripId = new ObjectId(id);

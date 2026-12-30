@@ -138,7 +138,7 @@ describe("POST /api/trips/generate guest demo", () => {
     expect(savedTrips[0].expiresAt).toBeInstanceOf(Date);
     expect(secondResponse.status).toBe(429);
     expect(secondPayload.exampleUrl).toBe("/share/example-istanbul-3-days");
-    expect(secondPayload.signInUrl).toBe("/api/auth/signin");
+    expect(secondPayload.signInUrl).toBe("/signin");
     expect(mocks.generateItinerary).toHaveBeenCalledTimes(1);
   });
 
@@ -162,7 +162,7 @@ describe("POST /api/trips/generate guest demo", () => {
     expect(response.status).toBe(400);
     expect(payload.error).toContain("Lisbon");
     expect(payload.error).toContain("Sign in to unlock any city");
-    expect(payload.signInUrl).toBe("/api/auth/signin");
+    expect(payload.signInUrl).toBe("/signin");
     expect(mocks.generateItinerary).not.toHaveBeenCalled();
     expect(mocks.getOrCreateDestinationGuide).not.toHaveBeenCalled();
   });

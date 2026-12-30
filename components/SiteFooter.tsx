@@ -27,6 +27,10 @@ export default function SiteFooter() {
       <Link className={styles.tripsLink} href="/trips">
         Your trips <span aria-hidden="true">↗</span>
       </Link>
+      <nav className={styles.legalLinks} aria-label="Legal">
+        <Link href="/terms">Terms</Link>
+        <Link href="/privacy">Privacy</Link>
+      </nav>
     </footer>
   );
 }

@@ -134,6 +134,7 @@ Set the values in `.env.local` as described below. For local development, set `N
 | `OWNER_ID_SECRET` | Secret HMAC key for stable owner IDs; use the same value in every environment sharing trips |
 | `AUTH_GOOGLE_ID` | Google OAuth client ID |
 | `AUTH_GOOGLE_SECRET` | Google OAuth client secret |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Public email for privacy and deletion requests |
 
 Generate `AUTH_SECRET` with:
 
@@ -151,6 +152,19 @@ https://tripcraft-new.vercel.app/api/auth/callback/google
 ```
 
 If you use a different production domain, add its matching `https://<your-domain>/api/auth/callback/google` URI too. The OAuth credentials are separate from `GOOGLE_GENERATIVE_AI_API_KEY`.
+
+### Sign-in branding
+
+In Google Cloud Console, open **Google Auth Platform → Branding** and set:
+
+- App name: **TripCraft**
+- App logo: the TripCraft logo used on the site
+- Home page: `https://tripcraft-new.vercel.app`
+- Privacy policy: `https://tripcraft-new.vercel.app/privacy`
+- Terms of service: `https://tripcraft-new.vercel.app/terms`
+- Authorized domain: `tripcraft-new.vercel.app`
+
+Replace the domain in these URLs with your production domain if it differs. Set `NEXT_PUBLIC_CONTACT_EMAIL` to a monitored email address for data deletion requests; otherwise, the legal pages link to the project’s GitHub issues page.
 
 ### Auth and stable owner IDs
 
@@ -261,7 +275,7 @@ Sample: 10/10 briefs attempted; success 9/10 (90.0%); failures schema/citation 0
 
 ## API endpoints
 
-Trip generation accepts signed-in users and limited guest requests. Sign in at `/api/auth/signin` to use the protected chat and share-management routes.
+Trip generation accepts signed-in users and limited guest requests. Sign in at `/signin` to use the protected chat and share-management routes.
 
 Generate a trip:
 

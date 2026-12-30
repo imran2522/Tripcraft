@@ -36,7 +36,7 @@ const requestSchema = z.strictObject({
   brief: tripBriefSchema,
 });
 const EXAMPLE_ITINERARY_URL = "/share/example-istanbul-3-days";
-const SIGN_IN_URL = "/api/auth/signin";
+const SIGN_IN_URL = "/signin";
 
 function isShortDestinationGuideError(error: unknown): boolean {
   const validationError = NoObjectGeneratedError.isInstance(error)

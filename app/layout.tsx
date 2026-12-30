@@ -3,7 +3,7 @@ import { Geist, Playfair_Display } from "next/font/google";
 import Script from "next/script";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const sans = Geist({
@@ -17,15 +17,11 @@ const serif = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ??
-      (process.env.NODE_ENV === "development"
-        ? "http://localhost:3000"
-        : "https://tripcraft-new.vercel.app"),
-  ),
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
     default: SITE_NAME,
-    template: `%s | ${SITE_NAME}`,
+    template: `%s · ${SITE_NAME}`,
   },
   description: "AI-powered trip planning for discovering and refining itineraries.",
   openGraph: {

@@ -116,7 +116,7 @@ export default function TripPlannerForm() {
         setError(message);
         setNeedsSignIn(
           response.status === 401 ||
-            (isRecord(payload) && payload.signInUrl === "/api/auth/signin"),
+            (isRecord(payload) && payload.signInUrl === "/signin"),
         );
         setHasExampleLink(
           isRecord(payload) &&
@@ -258,7 +258,7 @@ export default function TripPlannerForm() {
         <div className={styles.errorMessage} role="alert">
           <span>{error}</span>
           {hasExampleLink && <Link href="/share/example-istanbul-3-days">See the example itinerary <span aria-hidden="true">↗</span></Link>}
-          {needsSignIn && <Link href="/api/auth/signin">Sign in to continue <span aria-hidden="true">↗</span></Link>}
+          {needsSignIn && <Link href="/signin?callbackUrl=%2Ftrips">Sign in to continue <span aria-hidden="true">↗</span></Link>}
         </div>
       )}
 

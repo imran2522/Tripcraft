@@ -12,7 +12,9 @@ export const instant = false;
 export default async function TripsPage() {
   await connection();
   const sessionUser = (await auth())?.user;
-  if (!sessionUser?.id) redirect("/api/auth/signin");
+  if (!sessionUser?.id) {
+    redirect(`/signin?callbackUrl=${encodeURIComponent("/trips")}`);
+  }
 
   const trips = await getTrips();
   const ownerFilter = { ownerId: sessionUser.id };

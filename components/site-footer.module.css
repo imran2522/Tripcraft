@@ -58,6 +58,21 @@
   color: #246a5d;
 }
 
+.legalLinks {
+  display: flex;
+  gap: 12px;
+  font-size: 10px;
+}
+
+.legalLinks a {
+  color: #566760;
+  text-decoration: none;
+}
+
+.legalLinks a:hover {
+  color: #246a5d;
+}
+
 @media (max-width: 760px) {
   .footer {
     width: calc(100% - 32px);
