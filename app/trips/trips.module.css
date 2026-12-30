@@ -57,6 +57,14 @@
   letter-spacing: -1.5px;
 }
 
+.accountInfo {
+  margin: 0;
+  color: #68766d;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -149,6 +149,20 @@ https://tripcraft-new.vercel.app/api/auth/callback/google
 
 If you use a different production domain, add its matching `https://<your-domain>/api/auth/callback/google` URI too. The OAuth credentials are separate from `GOOGLE_GENERATIVE_AI_API_KEY`.
 
+### Auth troubleshooting
+
+Set `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, and `MONGODB_URI`. `MONGODB_DB` is optional and defaults to `tripcraft`.
+
+The Google OAuth client must include this production **Authorized redirect URI**:
+
+```text
+https://tripcraft-new.vercel.app/api/auth/callback/google
+```
+
+`auth.ts` does not need a hard-coded `AUTH_URL` override for the production Vercel domain; Auth.js uses the active request/deployment host. If you sign in from a Preview deployment or local development, register that environment's callback URI with Google as well.
+
+Trips are stored in MongoDB under the signed-in account's owner ID. Production, Preview, and local environments must use the same MongoDB database (the same `MONGODB_URI` and `MONGODB_DB`) if trips should appear across all of them.
+
 Gemini is the default for itinerary text generation, guide drafting, and embeddings. Groq can be selected for itinerary generation and day edits; guide drafting and embeddings still use Google:
 
 ```bash

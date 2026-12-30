@@ -15,11 +15,11 @@ export default async function TripsPage() {
   if (!sessionUser?.id) redirect("/api/auth/signin");
 
   const trips = await getTrips();
-  const userTrips = await trips
-    .find({ ownerId: sessionUser.id })
-    .sort({ updatedAt: -1 })
-    .limit(30)
-    .toArray();
+  const ownerFilter = { ownerId: sessionUser.id };
+  const [userTrips, tripCount] = await Promise.all([
+    trips.find(ownerFilter).sort({ updatedAt: -1 }).limit(30).toArray(),
+    trips.countDocuments(ownerFilter),
+  ]);
 
   return (
     <main className={styles.page}>
@@ -27,10 +27,15 @@ export default async function TripsPage() {
       <div className={styles.heading}>
         <span>YOUR TRIP COLLECTION</span>
         <h1>My trips</h1>
+        <p className={styles.accountInfo}>
+          Signed in as {sessionUser.email ?? "email unavailable"} · account …
+          {sessionUser.id.slice(-6)} · {tripCount} trips
+        </p>
       </div>
       {userTrips.length === 0 ? (
         <div className={styles.empty}>
           <p>No trips yet. Your first itinerary is one short brief away.</p>
+          <br></br>
           <Link className={styles.newTrip} href="/#plan">Plan my trip</Link>
         </div>
       ) : (
