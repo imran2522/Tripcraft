@@ -131,6 +131,7 @@ Set the values in `.env.local` as described below. For local development, set `N
 | `EMBEDDING_MODEL` | Google embedding model; the example uses `gemini-embedding-2` |
 | `EMBEDDING_DIMENSIONS` | Output dimensions for the embedding model; the example uses `768` |
 | `AUTH_SECRET` | Random Auth.js secret; also used to HMAC guest demo identities |
+| `OWNER_ID_SECRET` | Secret HMAC key for stable owner IDs; use the same value in every environment sharing trips |
 | `AUTH_GOOGLE_ID` | Google OAuth client ID |
 | `AUTH_GOOGLE_SECRET` | Google OAuth client secret |
 
@@ -139,6 +140,8 @@ Generate `AUTH_SECRET` with:
 ```bash
 openssl rand -base64 32
 ```
+
+Generate `OWNER_ID_SECRET` once with `openssl rand -hex 32`, then set that same value in `.env.local` and the Vercel Production and Preview environments that share trips. Do not rotate it unless you are prepared to migrate every existing owner ID.
 
 In Google Cloud Console, open **APIs & Services → Credentials**, edit the OAuth 2.0 Client ID used by TripCraft, and add these under **Authorized redirect URIs**:
 
@@ -149,9 +152,22 @@ https://tripcraft-new.vercel.app/api/auth/callback/google
 
 If you use a different production domain, add its matching `https://<your-domain>/api/auth/callback/google` URI too. The OAuth credentials are separate from `GOOGLE_GENERATIVE_AI_API_KEY`.
 
+### Auth and stable owner IDs
+
+TripCraft uses a keyed HMAC-SHA256 of the verified Google email (trimmed and lowercased), rather than Google's environment-dependent OAuth subject, as the MongoDB `ownerId`. The key is `OWNER_ID_SECRET`; keeping it identical across environments makes the same verified account resolve to the same owner ID without storing the email as that ID. Google sign-in is rejected when the profile does not provide a verified email.
+
+To migrate data from previous owner IDs:
+
+1. Set the same `OWNER_ID_SECRET` in each environment that should share trips and use the same MongoDB database.
+2. Locally, compute the new ID with `npm run whoami-owner -- <email>`. This command is intended for local use and prints only the new ID.
+3. Run a dry run with every old `token.sub` owner ID and the new ID: `npm run migrate-owner -- --from <oldId> --from <oldId2> --to <newOwnerId>`. Review the per-collection counts; IDs in migration output are masked.
+4. Back up the database, then repeat with `--apply`: `npm run migrate-owner -- --from <oldId> --from <oldId2> --to <newOwnerId> --apply`.
+
+Guest IDs cannot be migrated. Chat history embedded in trips follows the trip owner ID. Optional owner-scoped chat and usage collections are included when present; usage records with a unique `(ownerId, date)` index are merged by summing their numeric `*Count` fields.
+
 ### Auth troubleshooting
 
-Set `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, and `MONGODB_URI`. `MONGODB_DB` is optional and defaults to `tripcraft`.
+Set `AUTH_SECRET`, `OWNER_ID_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, and `MONGODB_URI`. `MONGODB_DB` is optional and defaults to `tripcraft`.
 
 The Google OAuth client must include this production **Authorized redirect URI**:
 
@@ -161,7 +177,7 @@ https://tripcraft-new.vercel.app/api/auth/callback/google
 
 `auth.ts` does not need a hard-coded `AUTH_URL` override for the production Vercel domain; Auth.js uses the active request/deployment host. If you sign in from a Preview deployment or local development, register that environment's callback URI with Google as well.
 
-Trips are stored in MongoDB under the signed-in account's owner ID. Production, Preview, and local environments must use the same MongoDB database (the same `MONGODB_URI` and `MONGODB_DB`) if trips should appear across all of them.
+Trips are stored in MongoDB under the signed-in account's owner ID. Production, Preview, and local environments must use the same MongoDB database (`MONGODB_URI` and `MONGODB_DB`) and the same `OWNER_ID_SECRET` if trips should appear across all of them.
 
 Gemini is the default for itinerary text generation, guide drafting, and embeddings. Groq can be selected for itinerary generation and day edits; guide drafting and embeddings still use Google:
 
