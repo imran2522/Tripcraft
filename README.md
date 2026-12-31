@@ -49,7 +49,7 @@ The route also validates the trip brief before generation. Citations are checked
 
 ```mermaid
 flowchart LR
-    Browser -->|POST /api/trips/[id]/chat| Route
+    Browser -->|"POST /api/trips/[id]/chat"| Route
     Route --> Check["Session, trip ownership, and daily chat limit"]
     Check --> Embed["Embed edit query"]
     Embed --> Search["Atlas Vector Search"]
